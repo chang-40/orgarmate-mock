@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OrgarMate – UIモックアップ</title>
+<title>UNEI – UIモックアップ</title>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
@@ -673,7 +673,7 @@
 
 <header>
   <button class="logo" onclick="if(LOGGED_IN) go('mypage')" title="マイページトップへ">
-    <img class="logo-img" src="assets/logo-wordmark.png" alt="OrgarMate（オーガーメイト）">
+    <img class="logo-img" src="assets/logo-wordmark.png" alt="UNEI（ユーニー）">
     <span class="logo-hint">← マイページトップへ</span>
   </button>
   <div class="gear-wrap">
@@ -837,7 +837,7 @@
 <section class="screen" id="staff">
   <div class="crumb"><button onclick="go('mypage')">マイページ</button> ／ <button onclick="go('event')" id="crumbS">イベント</button> ／ スタッフ表・シフト</div>
   <div class="page-head"><h1 class="page-title jp">スタッフ表・シフト</h1><button class="btn export" onclick="exportSheet('スタッフ表・シフト')">📤 スプレッドシートにエクスポート</button></div>
-  <p class="page-sub">当日の運営スタッフを登録し、時間帯ごとの持ち場に割り当てます。スタッフはOrgarMateのアカウントがなくても登録できます。連絡先は、このイベントのメンバーにだけ表示されます。</p>
+  <p class="page-sub">当日の運営スタッフを登録し、時間帯ごとの持ち場に割り当てます。スタッフはUNEIのアカウントがなくても登録できます。連絡先は、このイベントのメンバーにだけ表示されます。</p>
 
   <div class="contact-link-box">
     <div class="fld"><label>連絡用リンク<span class="hint">（Discordサーバー・LINEオープンチャットなど）</span><button class="copy" onclick="cp('f_stafflink')">コピー</button></label>
@@ -876,10 +876,49 @@
   <div class="save-row"><button class="btn" onclick="go('event')">イベント管理に戻る</button></div>
 </section>
 
+<!-- ============ スイス計算 ============ -->
+<section class="screen" id="swiss">
+  <div class="crumb"><button onclick="go('mypage')">マイページ</button> ／ <button onclick="go('event')" id="crumbW">イベント</button> ／ スイス計算</div>
+  <div class="page-head"><h1 class="page-title jp">スイス計算</h1></div>
+  <p class="page-sub">参加人数から、スイスドロー・トップカットの回戦数と、所要時間の目安を自動で計算します。</p>
+
+  <div class="sheet">
+    <div class="row"><div class="lab">参加人数</div><div class="val">
+      <input type="number" class="in" id="sw_n" min="2" placeholder="例）32" inputmode="numeric" oninput="calcSwiss()">
+    </div></div>
+
+    <div class="row"><div class="lab">トップカット</div><div class="val">
+      <div class="chips" id="sw_cut" style="flex-wrap:wrap">
+        <button type="button" class="chip on" onclick="setCut(this,0)">なし</button>
+        <button type="button" class="chip" onclick="setCut(this,4)">上位4</button>
+        <button type="button" class="chip" onclick="setCut(this,8)">上位8</button>
+        <button type="button" class="chip" onclick="setCut(this,16)">上位16</button>
+        <button type="button" class="chip" onclick="setCut(this,32)">上位32</button>
+      </div>
+    </div></div>
+
+    <div class="row"><div class="lab">所要時間</div><div class="val">
+      <div class="line">
+        <div class="fld half"><label>1試合（分）</label><input type="number" class="in" id="sw_match" value="30" min="1" oninput="calcSwiss()"></div>
+        <div class="fld half"><label>合間（分）</label><input type="number" class="in" id="sw_break" value="10" min="0" oninput="calcSwiss()"></div>
+      </div>
+      <span class="mod">デッキチェックや結果発表など、対戦以外にかかる時間の目安です</span>
+    </div></div>
+  </div>
+
+  <div class="totals" id="sw_result">
+    <div class="box"><small>スイス</small><b id="swRounds">—</b></div>
+    <div class="box" id="swCutBox" style="display:none"><small id="swCutLabel">トップカット</small><b id="swCutRounds">—</b></div>
+    <div class="box"><small>所要時間の目安</small><b id="swTotalTime">—</b></div>
+  </div>
+
+  <div class="save-row"><button class="btn" onclick="go('event')">イベント管理に戻る</button></div>
+</section>
+
 <!-- ============ ログイン・新規登録 ============ -->
 <section class="screen" id="login">
   <div class="login-wrap"><div class="login-card">
-    <img class="login-logo" src="assets/logo-wordmark.png" alt="OrgarMate（オーガーメイト）">
+    <img class="login-logo" src="assets/logo-wordmark.png" alt="UNEI（ユーニー）">
     <p class="login-sub">イベント運営者の相棒</p>
     <div id="loginBox"></div>
   </div></div>
@@ -1035,6 +1074,35 @@ function go(id){
   const on = document.querySelector('#' + id + ' .evtabs .on'); if(on) on.scrollIntoView({inline:'center', block:'nearest'});   // スマホでは、いまのタブを中央に寄せる
   if(id==='gantt') drawGantt();
   if(id==='event') calcSummary();
+  if(id==='swiss'){ if(!$('sw_n').value && $('f_cap').value) $('sw_n').value = $('f_cap').value; calcSwiss(); }
+}
+
+/* ---------- スイス計算 ---------- */
+let SW_CUT = 0;
+function setCut(btn, v){
+  document.querySelectorAll('#sw_cut .chip').forEach(c => c.classList.remove('on'));
+  btn.classList.add('on');
+  SW_CUT = v;
+  calcSwiss();
+}
+function calcSwiss(){
+  const n = parseInt($('sw_n').value, 10);
+  const matchMin = parseInt($('sw_match').value, 10) || 0;
+  const breakMin = parseInt($('sw_break').value, 10) || 0;
+  const cutBox = $('swCutBox');
+  if(!n || n < 2){
+    $('swRounds').textContent = '—'; $('swTotalTime').textContent = '—'; cutBox.style.display = 'none';
+    return;
+  }
+  const swissRounds = Math.ceil(Math.log2(n));
+  const cutRounds = SW_CUT ? Math.ceil(Math.log2(SW_CUT)) : 0;
+  const totalRounds = swissRounds + cutRounds;
+  const totalMin = totalRounds * matchMin + Math.max(0, totalRounds - 1) * breakMin;
+  const h = Math.floor(totalMin / 60), m = totalMin % 60;
+  $('swRounds').textContent = swissRounds + '回戦';
+  cutBox.style.display = SW_CUT ? '' : 'none';
+  if(SW_CUT){ $('swCutLabel').textContent = `トップカット（上位${SW_CUT}）`; $('swCutRounds').textContent = cutRounds + '回戦'; }
+  $('swTotalTime').textContent = `約${h > 0 ? h + '時間' : ''}${m}分`;
 }
 function toggleMenu(e){ e.stopPropagation(); $('menu').classList.toggle('open'); }
 document.addEventListener('click', () => $('menu').classList.remove('open'));
@@ -1100,7 +1168,7 @@ function newEvent(){ if(needTfa(newEvent)) return; setupEvent('新規イベン�
 function setupEvent(name, isNew){
   curName = name; myRole = isNew ? 'owner' : roleOf(name);
   closeAI(); closeMembers(); closePlans();
-  ['crumbName','crumbB','crumbG','crumbP','crumbS'].forEach(i => $(i).textContent = name);
+  ['crumbName','crumbB','crumbG','crumbP','crumbS','crumbW'].forEach(i => $(i).textContent = name);
   document.body.classList.toggle('role-editor', myRole === 'editor');
   $('roleNote').style.display = myRole === 'editor' ? 'block' : 'none';
   fillEvent(isNew ? '' : name, isNew ? null : SAMPLES[name]);
@@ -1651,7 +1719,7 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(
 
 function initTasks(list){ TASKS = list.map(t => ({...t, who:[...t.who]})); buildTaskTable(); }
 
-/* ---------- 担当（そのイベントのメンバー＝OrgarMateのアカウント名から選択） ---------- */
+/* ---------- 担当（そのイベントのメンバー＝UNEIのアカウント名から選択） ---------- */
 const nameOf = em => { const m = MEMBERS.find(x => x.email === em); return m ? (m.name || m.email) : ''; };
 const whoNames = t => t.who.map(nameOf).filter(Boolean).join('、');
 const asgLabel = t => { const n = whoNames(t); return n ? esc(n) : '<span class="ph">選択してください</span>'; };
@@ -2127,7 +2195,7 @@ function setPlan(k){ PLAN = k; renderPlanUI(); closePlans(); showToast(`（モ�
 function openPlans(){ renderPlanUI(); $('pScrim').classList.add('open'); $('pModal').classList.add('open'); }
 function closePlans(){ $('pScrim').classList.remove('open'); $('pModal').classList.remove('open'); }
 
-const EV_TABS = [['event','イベント概要'],['budget','予算管理'],['gantt','タスク管理'],['pack','持ち物リスト'],['staff','スタッフ・シフト']];
+const EV_TABS = [['event','イベント概要'],['budget','予算管理'],['gantt','タスク管理'],['pack','持ち物リスト'],['staff','スタッフ・シフト'],['swiss','スイス計算']];
 EV_TABS.forEach(([id]) => document.querySelector('#' + id + ' .crumb').insertAdjacentHTML('afterend',
   `<nav class="evtabs" aria-label="イベントのメニュー">${EV_TABS.map(([k,l]) => `<button type="button" class="${k === id ? 'on' : ''}" ${k === id ? 'aria-current="page"' : ''} onclick="go('${k}')">${l}</button>`).join('')}</nav>`));
 renderLogin(); renderAccount();
