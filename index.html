@@ -1056,7 +1056,7 @@
   <div class="chat" id="chat"></div>
   <div class="d-foot">
     <div class="sugg" id="sugg"></div>
-    <div class="send"><input id="ci" placeholder="メッセージを入力…" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">送信</button></div>
+    <div class="send"><input id="ci" placeholder="メッセージを入力…" onkeydown="if(event.key==='Enter' && !event.isComposing)sendMsg()"><button onclick="sendMsg()">送信</button></div>
   </div>
 </aside>
 
@@ -2101,7 +2101,7 @@ function tagsFieldHTML(f, d){
   const fixed = f.o.map(r => `<button type="button" class="chip ${cur.includes(r) ? 'on' : ''}" onclick="toggleTag('${f.k}','${esc(r)}')">${esc(r)}</button>`).join('');
   const custom = cur.filter(r => !f.o.includes(r)).map(r => `<button type="button" class="chip on" onclick="toggleTag('${f.k}','${esc(r)}')">${esc(r)} ×</button>`).join('');
   return `<div class="tagpick"><div class="tagpick-chips">${fixed}${custom}</div>
-    <div class="tagpick-add"><input type="text" class="in" id="tagnew_${f.k}" placeholder="自由入力の役割を追加" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTag('${f.k}')}">
+    <div class="tagpick-add"><input type="text" class="in" id="tagnew_${f.k}" placeholder="自由入力の役割を追加" onkeydown="if(event.key==='Enter' && !event.isComposing){event.preventDefault();addCustomTag('${f.k}')}">
     <button type="button" class="btn" onclick="addCustomTag('${f.k}')">追加</button></div></div>`;
 }
 function toggleTag(k, v){
