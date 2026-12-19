@@ -783,7 +783,6 @@
             <div class="fld half"><label>1試合（分）</label><input type="number" class="in" id="sch_match" min="1" oninput="$('sw_match').value=this.value;calcSwiss()"></div>
             <div class="fld half"><label>合間（分）</label><input type="number" class="in" id="sch_break" min="0" oninput="$('sw_break').value=this.value;calcSwiss()"></div>
           </div>
-          <span class="mod" style="display:block;margin:-6px 0 8px">スイス計算タブと同じ値です（どちらで変えても揃います）</span>
           <button type="button" class="btn" style="width:100%;margin-bottom:8px" onclick="genSchedule()">⚡ タイムスケジュールに反映</button>
           <textarea class="in tall" id="f_sched"></textarea>
         </details>
