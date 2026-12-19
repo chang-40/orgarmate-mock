@@ -779,7 +779,12 @@
             <div class="fld half"><label>回戦数</label><input type="number" class="in" id="sch_rounds" min="1" placeholder="例）5"></div>
             <div class="fld half"><label>予選の開始時刻</label><input type="time" class="in" id="sch_start" step="900"></div>
           </div>
-          <button type="button" class="btn" style="width:100%;margin-bottom:8px" onclick="genSchedule()">⚡ スイス計算（1試合・合間の時間）を反映</button>
+          <div class="line">
+            <div class="fld half"><label>1試合（分）</label><input type="number" class="in" id="sch_match" min="1" oninput="$('sw_match').value=this.value;calcSwiss()"></div>
+            <div class="fld half"><label>合間（分）</label><input type="number" class="in" id="sch_break" min="0" oninput="$('sw_break').value=this.value;calcSwiss()"></div>
+          </div>
+          <span class="mod" style="display:block;margin:-6px 0 8px">スイス計算タブと同じ値です（どちらで変えても揃います）</span>
+          <button type="button" class="btn" style="width:100%;margin-bottom:8px" onclick="genSchedule()">⚡ タイムスケジュールに反映</button>
           <textarea class="in tall" id="f_sched"></textarea>
         </details>
         <details class="acc fld" open><summary><span class="albl">賞品<span class="hint">（1行1項目）</span></span><button type="button" class="copy" onclick="event.preventDefault();event.stopPropagation();cp('f_prize')">コピー</button><span class="apv" id="pv_f_prize"></span></summary><textarea class="in tall" id="f_prize"></textarea></details>
@@ -1096,6 +1101,8 @@ function calcSwiss(){
   const n = parseInt($('sw_n').value, 10);
   const matchMin = parseInt($('sw_match').value, 10) || 0;
   const breakMin = parseInt($('sw_break').value, 10) || 0;
+  $('sch_match').value = $('sw_match').value;
+  $('sch_break').value = $('sw_break').value;
   const cutBox = $('swCutBox');
   if(!n || n < 2){
     $('swRounds').textContent = '—'; $('swTotalTime').textContent = '—'; cutBox.style.display = 'none';
@@ -1121,6 +1128,8 @@ function swissTotalRounds(cap){   // タイムスケジュール生成の「回�
 function prefillSchedGen(){
   $('sch_rounds').value = swissTotalRounds($('f_cap').value);
   $('sch_start').value = $('f_start').value || '';
+  $('sch_match').value = $('sw_match').value;
+  $('sch_break').value = $('sw_break').value;
 }
 function fmtClock(mins){
   const h = Math.floor(mins / 60) % 24, m = ((mins % 60) + 60) % 60;
@@ -1131,8 +1140,8 @@ function genSchedule(){
   const startStr = $('sch_start').value;
   if(!rounds || rounds < 1){ alert('回戦数を入力してください'); return; }
   if(!startStr){ alert('予選の開始時刻を入力してください'); return; }
-  const matchMin = parseInt($('sw_match').value, 10) || 0;
-  const breakMin = parseInt($('sw_break').value, 10) || 0;
+  const matchMin = parseInt($('sch_match').value, 10) || 0;
+  const breakMin = parseInt($('sch_break').value, 10) || 0;
   const [h0, m0] = startStr.split(':').map(Number);
   let cur = h0 * 60 + m0;
   const lines = [];
