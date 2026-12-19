@@ -774,7 +774,14 @@
       <details class="acc fld" open><summary><span class="albl">ルール・フォーマット</span><button type="button" class="copy" onclick="event.preventDefault();event.stopPropagation();cp('f_rule')">コピー</button><span class="apv" id="pv_f_rule"></span></summary><textarea class="in" id="f_rule" placeholder="例）スタンダードレギュレーション／スイスドロー3回戦"></textarea></details>
       <details class="acc fld" open><summary><span class="albl">概要</span><button type="button" class="copy" onclick="event.preventDefault();event.stopPropagation();cp('f_over')">コピー</button><span class="apv" id="pv_f_over"></span></summary><textarea class="in" id="f_over"></textarea></details>
       <div class="line">
-        <details class="acc fld" open><summary><span class="albl">タイムスケジュール<span class="hint">（1行1項目）</span></span><button type="button" class="copy" onclick="event.preventDefault();event.stopPropagation();cp('f_sched')">コピー</button><span class="apv" id="pv_f_sched"></span></summary><textarea class="in tall" id="f_sched"></textarea></details>
+        <details class="acc fld" open><summary><span class="albl">タイムスケジュール<span class="hint">（1行1項目）</span></span><button type="button" class="copy" onclick="event.preventDefault();event.stopPropagation();cp('f_sched')">コピー</button><span class="apv" id="pv_f_sched"></span></summary>
+          <div class="line">
+            <div class="fld half"><label>回戦数</label><input type="number" class="in" id="sch_rounds" min="1" placeholder="例）5"></div>
+            <div class="fld half"><label>予選の開始時刻</label><input type="time" class="in" id="sch_start" step="900"></div>
+          </div>
+          <button type="button" class="btn" style="width:100%;margin-bottom:8px" onclick="genSchedule()">⚡ スイス計算（1試合・合間の時間）を反映</button>
+          <textarea class="in tall" id="f_sched"></textarea>
+        </details>
         <details class="acc fld" open><summary><span class="albl">賞品<span class="hint">（1行1項目）</span></span><button type="button" class="copy" onclick="event.preventDefault();event.stopPropagation();cp('f_prize')">コピー</button><span class="apv" id="pv_f_prize"></span></summary><textarea class="in tall" id="f_prize"></textarea></details>
       </div>
       <div class="line">
@@ -1104,6 +1111,41 @@ function calcSwiss(){
   if(SW_CUT){ $('swCutLabel').textContent = `トップカット（上位${SW_CUT}）`; $('swCutRounds').textContent = cutRounds + '回戦'; }
   $('swTotalTime').textContent = `約${h > 0 ? h + '時間' : ''}${m}分`;
 }
+function swissTotalRounds(cap){   // タイムスケジュール生成の「回戦数」初期値（スイス計算タブと同じ考え方で算出）
+  const n = parseInt(cap, 10);
+  if(!n || n < 2) return '';
+  const swissRounds = Math.ceil(Math.log2(n));
+  const cutRounds = SW_CUT ? Math.ceil(Math.log2(SW_CUT)) : 0;
+  return swissRounds + cutRounds;
+}
+function prefillSchedGen(){
+  $('sch_rounds').value = swissTotalRounds($('f_cap').value);
+  $('sch_start').value = $('f_start').value || '';
+}
+function fmtClock(mins){
+  const h = Math.floor(mins / 60) % 24, m = ((mins % 60) + 60) % 60;
+  return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+}
+function genSchedule(){
+  const rounds = parseInt($('sch_rounds').value, 10);
+  const startStr = $('sch_start').value;
+  if(!rounds || rounds < 1){ alert('回戦数を入力してください'); return; }
+  if(!startStr){ alert('予選の開始時刻を入力してください'); return; }
+  const matchMin = parseInt($('sw_match').value, 10) || 0;
+  const breakMin = parseInt($('sw_break').value, 10) || 0;
+  const [h0, m0] = startStr.split(':').map(Number);
+  let cur = h0 * 60 + m0;
+  const lines = [];
+  for(let i = 1; i <= rounds; i++){
+    const start = cur, end = start + matchMin;
+    lines.push(`${i}回戦　${fmtClock(start)}〜${fmtClock(end)}`);
+    cur = end + breakMin;
+  }
+  const sched = $('f_sched');
+  sched.value = (sched.value.trim() ? sched.value.trim() + '\n' : '') + lines.join('\n');
+  updPv();
+  showToast('✓ タイムスケジュールに反映しました（続けて自由に編集できます）');
+}
 function toggleMenu(e){ e.stopPropagation(); $('menu').classList.toggle('open'); }
 document.addEventListener('click', () => $('menu').classList.remove('open'));
 
@@ -1153,6 +1195,7 @@ function useTemplate(key){
   closeTemplates();
   setupEvent('新規イベント', true);
   fillEvent('', TEMPLATES[key].data);
+  prefillSchedGen();
   modCheck(); updPv();
   $('chat').innerHTML = '';
   INTRO = 'free'; step = STEPS.length;
@@ -1172,6 +1215,7 @@ function setupEvent(name, isNew){
   document.body.classList.toggle('role-editor', myRole === 'editor');
   $('roleNote').style.display = myRole === 'editor' ? 'block' : 'none';
   fillEvent(isNew ? '' : name, isNew ? null : SAMPLES[name]);
+  prefillSchedGen();
   resetChat(isNew || !SAMPLES[name]);
   // メンバー（モックのサンプル）
   const me = {...ME, role: myRole, state:'active'};
