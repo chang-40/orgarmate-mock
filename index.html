@@ -341,24 +341,58 @@
   .ba{align-self:flex-end;font-size:13px;}
   .b-add{width:100%;background:#fff;border:0;border-top:1px dashed var(--line);padding:11px;font-size:13px;font-weight:700;color:var(--brand-dark);}
   .b-add:hover{background:var(--brand-soft);}
-  /* 持ち物リスト（決定ログ50・52：人ごとの数・チェック） */
-  .pack-wrap{display:flex;flex-direction:column;gap:10px;}
-  .pack-item{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;}
-  .pack-head{display:block;width:100%;text-align:left;background:transparent;border:0;padding:10px 12px;color:var(--ink);}
-  .pack-head:hover,.pack-head:active{background:var(--brand-soft);}
-  .pack-head b{font-size:13px;font-weight:700;word-break:break-word;margin-right:8px;}
-  .pack-qty{display:inline-block;font-size:11px;font-weight:700;color:var(--brand-dark);background:var(--brand-soft);border-radius:99px;padding:1px 9px;}
-  .pack-head small{display:block;font-size:11px;color:var(--text-soft);word-break:break-word;margin-top:2px;}
-  .pack-who{border-top:1px solid var(--line);}
-  .pack-person{display:flex;align-items:center;gap:0;border-top:1px solid var(--line);}
-  .pack-person:first-child{border-top:0;}
-  .pack-chk{flex:none;width:40px;height:36px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;}
-  .pack-chk .c{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;}
-  .pack-person.done .pack-chk .c{background:var(--teal);border-color:var(--teal);}
-  .pack-person .pn{flex:1;font-size:12.5px;}
-  .pack-person.done .pn{text-decoration:line-through;color:var(--text-soft);}
-  .pack-person .pq{font-size:11px;color:var(--text-soft);padding-right:12px;}
-  .pack-nowho{font-size:11px;color:var(--text-soft);padding:0 12px 10px;}
+  /* 持ち物リスト（決定ログ50・52・66：表形式、人ごとの数・チェックはチップで維持） */
+  .pack-add{flex:none;width:40px;height:40px;border-radius:50%;background:var(--brand-dark);color:#fff;border:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;line-height:1;padding:0;}
+  .pack-add:hover{background:var(--brand-darker);}
+  .pack-table-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:62vh;width:fit-content;max-width:100%;}
+  .pack-grid{min-width:600px;}
+  .pack-row{display:grid;grid-template-columns:64px 150px 112px 180px 94px;align-items:center;border-bottom:1px solid var(--line);}
+  .pack-rows .pack-row:last-child{border-bottom:0;}
+  .pack-row-head{font-size:11px;color:var(--text-soft);font-weight:700;position:sticky;top:0;z-index:12;background:#fff;border-radius:14px 14px 0 0;}
+  .pack-c{padding:10px 12px;font-size:12.5px;min-width:0;}
+  .pack-c-chk,.pack-c-name{position:sticky;background:#fff;z-index:2;}
+  .pack-c-chk{left:0;display:flex;align-items:center;justify-content:center;padding:10px 4px;text-align:center;}
+  .pack-c-name{left:64px;}
+  .pack-c-act{position:sticky;right:0;background:#fff;z-index:2;white-space:nowrap;text-align:right;}
+  .pack-row.dragging{position:relative;z-index:30;box-shadow:0 8px 20px rgba(0,0,0,.18);cursor:grabbing;}
+  .pack-row.dragging .pack-c{background:#fff;}
+  .pack-done{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex:none;}
+  .pack-done.on{background:var(--teal);border-color:var(--teal);}
+  .pack-row.row-done .pack-td-name b{text-decoration:line-through;color:var(--text-soft);}
+  .pack-td-name b{font-size:13px;font-weight:700;word-break:break-word;}
+  .pack-td-name small{display:block;font-size:11px;color:var(--text-soft);word-break:break-word;margin-top:2px;}
+  .pack-qty-stepper{display:flex;align-items:center;gap:6px;}
+  .pack-qstep{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:#fff;font-size:13px;line-height:1;flex:none;}
+  .pack-qstep:hover{background:var(--brand-soft);}
+  .pack-qval{min-width:28px;text-align:center;color:var(--ink);font-weight:600;}
+  .pack-td-who{min-width:170px;}
+  .pack-who-chip{display:inline-flex;align-items:center;gap:5px;background:var(--brand-soft);border:0;border-radius:99px;padding:3px 10px 3px 6px;font-size:11px;color:var(--ink);margin:2px 4px 2px 0;}
+  .pack-who-chip .c{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;background:#fff;}
+  .pack-who-chip.done .c{background:var(--teal);border-color:var(--teal);}
+  .pack-who-chip.done{color:var(--text-soft);text-decoration:line-through;}
+  .pack-who-chip .q{font-size:10px;color:var(--text-soft);text-decoration:none;}
+  .pack-nowho{font-size:11px;color:var(--text-soft);}
+  .pack-act{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px;line-height:1;margin-left:6px;}
+  .pack-act:hover{background:var(--brand-soft);}
+  .pack-act.danger{color:var(--red-text);}
+  .pack-act.danger.armed{background:var(--red-text);border-color:var(--red-text);color:#fff;}
+  @media (max-width:720px){   /* 決定ログ67・68：固定列が狭い画面を圧迫するため、スマホの行は2段のカード風に積む（見出し行だけは別で、横1行のまま追従させる） */
+    .pack-table-wrap{overflow:visible;width:100%;}
+    .pack-grid{min-width:0;}
+    .pack-row{grid-template-columns:40px 1fr auto;grid-template-areas:"chk name act" ". qty qty" ". who who";row-gap:6px;padding:12px;}
+    .pack-c{padding:0;position:static;background:transparent;}
+    .pack-c-chk{grid-area:chk;align-self:start;}
+    .pack-c-name{grid-area:name;}
+    .pack-c-qty{grid-area:qty;}
+    .pack-td-who{grid-area:who;}
+    .pack-c-act{grid-area:act;justify-self:end;align-self:start;}
+    .pack-row-head{display:flex;align-items:center;gap:10px;top:100px;padding:8px 12px;border-bottom:1px solid var(--line);}
+    .pack-row-head .pack-c{position:static;background:transparent;padding:0;flex:none;white-space:nowrap;}
+    .pack-row-head .pack-c-chk{width:auto;justify-content:flex-start;}
+    .pack-row-head .pack-c-name{flex:1 1 auto;}
+    .pack-row-head .pack-c-qty,.pack-row-head .pack-td-who{width:auto;}
+    .pack-row-head .pack-c-act{display:none;}
+  }
   /* 持ち物の追加・編集フォーム：担当ごとの数・チェック */
   .pw-wrap{display:flex;flex-direction:column;gap:8px;}
   .pw-list{display:flex;flex-direction:column;gap:6px;}
@@ -372,9 +406,6 @@
   .tagpick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
   .tagpick-add{display:flex;gap:8px;}
   .tagpick-add input{flex:1;}
-  /* 連絡用リンク（決定ログ50） */
-  .contact-link-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px;}
-  .contact-link-box .line{align-items:center;gap:8px;}
   /* タスク：ステータス別の4カラム（入りきらなければ横にスワイプ） */
   .kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;-webkit-overflow-scrolling:touch;}
   .kcol{scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:110px;padding-bottom:6px;}
@@ -402,32 +433,37 @@
   .pchip{border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--ink);}
   .pchip.acct{border-color:var(--brand);background:var(--brand-soft);}
   .pchip:active,.pchip:hover{border-color:var(--brand);}
-  /* シフト：横向きの時間軸（左から右へ時間が進む。横にスライドして見る） */
-  .tl{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden;--tlw:96px;}
-  .tl > header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--brand-dark);color:#fff;font-weight:900;font-size:15px;}
-  .tl > header .cnt{background:#fff;color:var(--brand-dark);}
-  .tl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-  .tl-inner{min-width:100%;width:max-content;}
-  .tl-axis,.tl-row{display:flex;}
-  .tl-corner,.tl-label{flex:none;width:var(--tlw);position:sticky;left:0;z-index:3;background:#fff;border-right:1px solid var(--line);}
-  .tl-axis{height:30px;border-bottom:1px solid var(--line);}
-  .tl-ticks{position:relative;flex:none;}
-  .tl-tick{position:absolute;top:8px;font-size:11px;color:var(--text-soft);font-family:'JetBrains Mono',monospace;padding-left:4px;}
-  .tl-row{border-bottom:1px solid var(--line);}
-  .tl-row:last-child{border-bottom:0;}
-  .tl-label{display:flex;align-items:center;padding:6px 10px;font-size:12px;font-weight:700;line-height:1.35;word-break:break-word;}
-  .tl-track{position:relative;flex:none;background-image:repeating-linear-gradient(to right, var(--line) 0, var(--line) 1px, transparent 1px, transparent var(--hpw));}
-  .tl-blk{position:absolute;display:flex;flex-direction:column;gap:1px;text-align:left;border-radius:8px;padding:4px 8px;font-size:12px;line-height:1.35;overflow:hidden;overflow:clip;border:1.5px solid;border-left-width:5px;color:var(--ink);}
-  .tl-blk > *{position:sticky;left:calc(var(--tlw) + 8px);align-self:flex-start;max-width:100%;}   /* 文字の幅を内容に合わせて、スライドしても見える位置に残す */
-  .tl-blk b{font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:600;white-space:nowrap;}
-  .tl-blk small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .tl-blk .who{color:var(--text-soft);}
+  /* シフト：縦軸の1日タイムライン（決定ログ68・69。上から下へ時間が進む。シフト名ごとに左右に並ぶ列。常に0時〜24時を表示） */
+  .tlv{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden;--rw:56px;--cw:150px;}
+  .tlv > header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--brand-dark);color:#fff;font-weight:900;font-size:15px;}
+  .tlv > header .cnt{background:#fff;color:var(--brand-dark);}
+  .tlv-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .tlv-inner{display:flex;width:max-content;}
+  .tlv-axis{flex:none;width:var(--rw);position:sticky;left:0;z-index:4;background:#fff;border-right:1px solid var(--line);}
+  .tlv-corner{height:40px;position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);}
+  .tlv-ticks{position:relative;}
+  .tlv-tick{position:absolute;left:0;right:0;font-size:10.5px;color:var(--text-soft);font-family:'JetBrains Mono',monospace;text-align:right;padding-right:6px;transform:translateY(-50%);}
+  .tlv-col{flex:none;width:var(--cw);border-right:1px solid var(--line);}
+  .tlv-col:last-child{border-right:0;}
+  .tlv-label{height:40px;position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 6px;font-size:12px;font-weight:700;line-height:1.3;word-break:break-word;}
+  .tlv-track{position:relative;background-image:repeating-linear-gradient(to bottom, var(--line) 0, var(--line) 1px, transparent 1px, transparent var(--vph));}
+  .tlv-blk{position:absolute;display:flex;flex-direction:column;gap:1px;text-align:left;border-radius:8px;padding:4px 7px;font-size:11.5px;line-height:1.3;overflow:hidden;overflow:clip;border:1.5px solid;border-top-width:4px;color:var(--ink);}
+  .tlv-blk b{font-size:11.5px;font-family:'JetBrains Mono',monospace;font-weight:600;white-space:nowrap;}
+  .tlv-blk small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tlv-blk .who{color:var(--text-soft);}
+  @media (max-width:720px){ .tlv{--rw:44px;--cw:122px;} }
   .mk{font-size:10px;font-weight:700;color:#fff;border-radius:99px;padding:0 6px;margin-left:4px;}
   .mk.short{background:var(--amber-text);} .mk.dup{background:var(--red-text);}
   .swatches{display:flex;gap:10px;flex-wrap:wrap;}
   .sw{width:38px;height:38px;border-radius:50%;border:2px solid;padding:0;}
   .sw.on{box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--ink);}
   .calc{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;padding:6px 2px;}
+  /* シフトの開始・終了：時計アイコンの他に、数字を直接タップして編集できる（決定ログ69） */
+  .time-wrap{position:relative;}
+  .time-wrap .in{padding-right:42px;font-family:'JetBrains Mono',monospace;letter-spacing:.03em;}
+  .time-wrap .time-btn{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:transparent;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:8px;}
+  .time-wrap .time-btn:hover{background:var(--brand-soft);}
+  .time-wrap .time-native{position:absolute;opacity:0;width:0;height:0;border:0;padding:0;pointer-events:none;}
   /* 追加・編集のフォームは、パソコンでは画面中央に出す */
   @media (min-width:721px){
     .bsheet{left:50%;right:auto;top:50%;bottom:auto;width:min(520px,92vw);max-height:86vh;border-radius:18px;transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:.18s;}
@@ -445,7 +481,7 @@
   .ba{align-self:auto;}
   .kmain small.over{color:var(--red-text);font-weight:700;}
   .g-head div.today{background:var(--accent);color:var(--ink);font-weight:700;}
-  /* イベントのタブ（パンくずの下）：イベント概要／予算管理／タスク管理／スタッフ・シフト */
+  /* イベントのタブ（パンくずの下）：概要／予算／タスク／持ち物／スタッフ／シフト／スイス計算 */
   .evtabs{display:flex;gap:2px;overflow-x:auto;position:sticky;top:64px;z-index:15;background:var(--paper);margin:0 -24px 16px;padding:4px 24px 0;border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch;scrollbar-width:none;}
   .evtabs::-webkit-scrollbar{display:none;}
   .evtabs button{flex:none;border:0;background:transparent;padding:11px 14px;font-size:14px;font-weight:700;color:var(--text-soft);border-radius:10px 10px 0 0;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;}
@@ -625,7 +661,6 @@
     .kmain{padding:9px 10px;}
     .kcol > header{padding:9px 10px;}
     .kdots{display:flex;}
-    .tl{--tlw:84px;}
     .evtabs{margin:0 -16px 12px;padding:2px 8px 0;gap:0;}
     .evtabs button{flex:1 0 auto;padding:11px 7px;font-size:12.5px;}   /* iPhoneの幅に4つ収める。もっと狭い画面では横にスクロール */
     /* チェック式の選択は、画面の下から出す（指で押しやすく、閉じるボタンも大きく） */
@@ -794,10 +829,6 @@
       </div>
     </div></div>
 
-    <div class="row"><div class="lab">持ち物リスト</div><div class="val">
-      <button class="link-btn wide" onclick="go('pack')">🎒 持ち物リストへ</button>
-    </div></div>
-
     <div class="row"><div class="lab">予算</div><div class="val">
       <div class="line" style="align-items:center">
         <div class="sum" style="flex:1">
@@ -808,12 +839,20 @@
       </div>
     </div></div>
 
-    <div class="row"><div class="lab">タスク管理</div><div class="val">
-      <button class="link-btn wide" onclick="go('gantt')">📅 タスク管理へ</button>
+    <div class="row"><div class="lab">持ち物リスト</div><div class="val">
+      <button class="link-btn wide" onclick="go('pack')">🎒 持ち物リストへ</button>
     </div></div>
 
-    <div class="row"><div class="lab">スタッフ・シフト</div><div class="val">
-      <button class="link-btn wide" onclick="go('staff')">🧑‍💼 スタッフ表・シフトへ</button>
+    <div class="row"><div class="lab">スタッフ</div><div class="val">
+      <button class="link-btn wide" onclick="go('staff')">🧑‍💼 スタッフ表へ</button>
+    </div></div>
+
+    <div class="row"><div class="lab">シフト</div><div class="val">
+      <button class="link-btn wide" onclick="go('shift')">🗓️ シフトへ</button>
+    </div></div>
+
+    <div class="row"><div class="lab">タスク管理</div><div class="val">
+      <button class="link-btn wide" onclick="go('gantt')">📅 タスク管理へ</button>
     </div></div>
   </div>
 
@@ -837,35 +876,32 @@
 <!-- ============ 持ち物リスト ============ -->
 <section class="screen" id="pack">
   <div class="crumb"><button onclick="go('mypage')">マイページ</button> ／ <button onclick="go('event')" id="crumbP">イベント</button> ／ 持ち物リスト</div>
-  <div class="page-head"><h1 class="page-title jp">持ち物リスト</h1></div>
-  <p class="page-sub">当日の持ち物を、担当（スタッフ表から選択・複数可）とチェック（持参済みかどうか）で管理します。チェックはタップで直接切り替えられます。</p>
+  <div class="page-head"><h1 class="page-title jp">持ち物リスト</h1><button type="button" class="pack-add" onclick="openSheet('pack', null)" aria-label="持ち物を追加" title="持ち物を追加">＋</button></div>
+  <p class="page-sub">当日の持ち物を、担当（スタッフ表から選択・複数可）とチェック（持参済みかどうか）で管理します。一番左のチェックで全体の準備状況、担当チップのチェックで人ごとの持参状況を切り替えられます。個数は＋／−でその場で増減できます。各行の✎で編集、✕で削除（もう一度押すと確定）、行を長押しすると並び順を変えられます。</p>
   <div id="packList"></div>
-  <button type="button" class="add-row" onclick="openSheet('pack', null)">＋ 持ち物を追加</button>
   <div class="save-row"><button class="btn" onclick="go('event')">イベント管理に戻る</button></div>
 </section>
 
-<!-- ============ スタッフ表・シフト ============ -->
+<!-- ============ スタッフ（決定ログ68：シフトを別タブに分離） ============ -->
 <section class="screen" id="staff">
-  <div class="crumb"><button onclick="go('mypage')">マイページ</button> ／ <button onclick="go('event')" id="crumbS">イベント</button> ／ スタッフ表・シフト</div>
-  <div class="page-head"><h1 class="page-title jp">スタッフ表・シフト</h1><button class="btn export" onclick="exportSheet('スタッフ表・シフト')">📤 スプレッドシートにエクスポート</button></div>
-  <p class="page-sub">当日の運営スタッフを登録し、時間帯ごとの持ち場に割り当てます。スタッフはUNEIのアカウントがなくても登録できます。連絡先は、このイベントのメンバーにだけ表示されます。</p>
-
-  <div class="contact-link-box">
-    <div class="fld"><label>連絡用リンク<span class="hint">（Discordサーバー・LINEオープンチャットなど）</span><button class="copy" onclick="cp('f_stafflink')">コピー</button></label>
-      <div class="line">
-        <input type="url" class="in" id="f_stafflink" placeholder="例）https://discord.gg/xxxxx" style="flex:1">
-        <button type="button" class="btn" style="flex:none" onclick="openStaffLink()">開く</button>
-      </div>
-    </div>
-  </div>
+  <div class="crumb"><button onclick="go('mypage')">マイページ</button> ／ <button onclick="go('event')" id="crumbS">イベント</button> ／ スタッフ</div>
+  <div class="page-head"><h1 class="page-title jp">スタッフ</h1><button class="btn export" onclick="exportSheet('スタッフ表')">📤 スプレッドシートにエクスポート</button></div>
+  <p class="page-sub">当日の運営スタッフを登録します。スタッフはUNEIのアカウントがなくても登録できます。連絡先は、このイベントのメンバーにだけ表示されます。</p>
 
   <h2 class="jp h2" style="margin-top:8px">スタッフ表（役割ごと）</h2>
   <div class="role-grid" id="bd-staff"></div>
   <div class="btn-row" style="margin-top:12px"><button class="add-row" style="margin-top:0" onclick="addStaff()">＋ スタッフを追加</button><button class="add-row" style="margin-top:0" onclick="importMembers()">👥 メンバーから取り込む</button></div>
+  <div class="save-row"><button class="btn" onclick="go('event')">イベント管理に戻る</button></div>
+</section>
 
-  <h2 class="jp h2">シフト（時系列・横にスライド）</h2>
+<!-- ============ シフト（決定ログ68：縦軸の1日タイムライン表示） ============ -->
+<section class="screen" id="shift">
+  <div class="crumb"><button onclick="go('mypage')">マイページ</button> ／ <button onclick="go('event')" id="crumbSf">イベント</button> ／ シフト</div>
+  <div class="page-head"><h1 class="page-title jp">シフト</h1><button class="btn export" onclick="exportSheet('シフト')">📤 スプレッドシートにエクスポート</button></div>
+  <p class="page-sub">時間帯ごとのシフト名に、スタッフ表のスタッフを割り当てます。1日ごとに、縦軸が時間のタイムラインで表示されます。</p>
+
+  <button class="add-row" style="margin-top:0" onclick="addShift()">＋ シフトを追加</button>
   <div id="bd-shift"></div>
-  <button class="add-row" onclick="addShift()">＋ シフトを追加</button>
 
   <h2 class="jp h2">スタッフ別の予定</h2>
   <div class="sum-grid" id="stSum"></div>
@@ -1031,7 +1067,7 @@
       <label><input type="checkbox" id="dContact"><span>申し込みURL・連絡先<small>イベントごとに違うことが多いので、初期はオフです</small></span></label>
       <label><input type="checkbox" id="dBudget" checked><span>予算項目<small>金額・メモも引き継ぎます</small></span></label>
       <label><input type="checkbox" id="dTasks" checked><span>タスク<small>状態は未着手に戻り、担当は引き継ぎません（メンバーが違うため）</small></span></label>
-      <label><input type="checkbox" id="dStaff" checked><span>スタッフ表・シフト<small>連絡先などの個人情報も複製されます</small></span></label>
+      <label><input type="checkbox" id="dStaff" checked><span>スタッフ・シフト<small>連絡先などの個人情報も複製されます</small></span></label>
     </div>
     <div class="perm" style="margin-top:0">編集者は引き継がれません。新しいイベントは「下書き」で作られ、今月の作成数（無料プランは月4つまで）に数えられます。</div>
     <div class="inv-msg" id="dMsg"></div>
@@ -1168,11 +1204,11 @@ function filterCards(){
   $('empty').style.display = n ? 'none' : 'block';
 }
 const SAMPLES = {
-  '春のポケカ交流会 2026': {date:'2026-04-19',start:'10:00',end:'17:00',venue:'○○ホール',addr:'東京都千代田区外神田0-0-0',cap:32,unit:'名',fee:'1,000円（当日支払い）',rule:'スタンダードレギュレーション\nスイスドロー3回戦＋決勝トーナメント',over:'初心者から経験者まで楽しめる、ゆるっと交流型の小規模大会です。',sched:'09:30 受付開始\n10:00 開会・ルール説明\n10:30 予選ラウンド\n15:00 決勝トーナメント\n16:30 表彰・閉会',prize:'優勝：公式プロモパック詰め合わせ\n準優勝：BOX1個\n参加賞：オリジナルステッカー',url:'https://example.com/entry/spring2026',contact:'運営メール：info@example.com ／ X：@example_event',stafflink:'https://discord.gg/sample-staff'},
+  '春のポケカ交流会 2026': {date:'2026-04-19',start:'10:00',end:'17:00',venue:'○○ホール',addr:'東京都千代田区外神田0-0-0',cap:32,unit:'名',fee:'1,000円（当日支払い）',rule:'スタンダードレギュレーション\nスイスドロー3回戦＋決勝トーナメント',over:'初心者から経験者まで楽しめる、ゆるっと交流型の小規模大会です。',sched:'09:30 受付開始\n10:00 開会・ルール説明\n10:30 予選ラウンド\n15:00 決勝トーナメント\n16:30 表彰・閉会',prize:'優勝：公式プロモパック詰め合わせ\n準優勝：BOX1個\n参加賞：オリジナルステッカー',url:'https://example.com/entry/spring2026',contact:'運営メール：info@example.com ／ X：@example_event'},
 };
 function fillEvent(name, d){
   $('f_name').value = name;
-  const m = {f_date:'date',f_date_end:'date_end',f_start:'start',f_end:'end',f_venue:'venue',f_addr:'addr',f_cap:'cap',f_fee:'fee',f_rule:'rule',f_over:'over',f_sched:'sched',f_prize:'prize',f_url:'url',f_contact:'contact',f_stafflink:'stafflink'};
+  const m = {f_date:'date',f_date_end:'date_end',f_start:'start',f_end:'end',f_venue:'venue',f_addr:'addr',f_cap:'cap',f_fee:'fee',f_rule:'rule',f_over:'over',f_sched:'sched',f_prize:'prize',f_url:'url',f_contact:'contact'};
   Object.entries(m).forEach(([id,k]) => { $(id).value = d ? (d[k] ?? '') : ''; });
   if(d) $('f_unit').value = d.unit;
 }
@@ -1180,19 +1216,29 @@ SAMPLES['関西ポケカ祭り 2026'] = {date:'2026-09-20',date_end:'2026-09-21'
 const ROLES = {'関西ポケカ祭り 2026':'editor'};          // 招待されたイベント
 
 /* ---------- テンプレートから作る（プロンプトプリセット。決定ログ48） ---------- */
+const PACK_COMMON = [  // テンプレ共通の持ち物プリセット（決定ログ65）
+  {name:'卓番（テーブル番号表示）'},{name:'集金箱',qty:'1'},{name:'筆記用具'},
+  {name:'受付名簿・参加者リスト',qty:'1'},{name:'対戦結果記入用紙'},{name:'タイマー',qty:'1'},
+  {name:'ゴミ袋'},{name:'延長コード・電源タップ'},{name:'参加賞'},
+];
+const PACK_PRIZE4 = [{name:'景品（1位）',qty:'1'},{name:'景品（2位）',qty:'1'},{name:'景品（3位）',qty:'1'},{name:'景品（4位）',qty:'1'}];
 const TEMPLATES = {
   swiss_cut:{label:'【テンプレ】スイス＆トーナメント大会', note:'スイスドロー予選＋上位進出者によるトーナメント決勝。もっとも定番の形式です。',
     data:{cap:32,unit:'名',fee:'1,000円（当日支払い）',rule:'スタンダードレギュレーション\nスイスドロー3回戦＋上位4名による決勝トーナメント',over:'スイスドローで予選を行い、上位進出者でトーナメント形式の決勝を行う、オーソドックスな大会形式です。',sched:'09:30 受付開始\n10:00 開会・ルール説明\n10:15 予選スイスドロー\n14:30 決勝トーナメント\n16:30 表彰・閉会',prize:'優勝：プロモカード＋賞品\n準優勝：賞品\n参加賞：ステッカー',
-    tasks:[{name:'会場を予約する',s:0,e:7},{name:'告知文を公開する',s:5,e:10},{name:'参加者の受付を開始',s:10,e:30},{name:'景品を手配する',s:14,e:28},{name:'トップカット用の対戦表を準備する',s:25,e:30},{name:'タイムテーブル確定',s:28,e:32},{name:'スタッフ打ち合わせ',s:33,e:35},{name:'当日運営',s:36,e:36}]}},
+    tasks:[{name:'会場を予約する',s:0,e:7},{name:'告知文を公開する',s:5,e:10},{name:'参加者の受付を開始',s:10,e:30},{name:'景品を手配する',s:14,e:28},{name:'トップカット用の対戦表を準備する',s:25,e:30},{name:'タイムテーブル確定',s:28,e:32},{name:'スタッフ打ち合わせ',s:33,e:35},{name:'当日運営',s:36,e:36}],
+    packing:[...PACK_COMMON, ...PACK_PRIZE4]}},
   swiss_only:{label:'【テンプレ】スイスのみ大会', note:'スイスドローのみで最終順位を決める、短時間で終えやすい形式です。',
     data:{cap:32,unit:'名',fee:'1,000円（当日支払い）',rule:'スタンダードレギュレーション\nスイスドロー4回戦（決勝トーナメントなし、スイス成績で順位決定）',over:'スイスドロー方式のみで最終順位を決める、短時間で終えやすい大会形式です。',sched:'09:30 受付開始\n10:00 開会・ルール説明\n10:15 スイスドロー4回戦\n14:00 表彰・閉会',prize:'優勝：賞品\n参加賞：ステッカー',
-    tasks:[{name:'会場を予約する',s:0,e:7},{name:'告知文を公開する',s:5,e:10},{name:'参加者の受付を開始',s:10,e:30},{name:'景品を手配する',s:14,e:28},{name:'順位の集計方法を確認する',s:25,e:28},{name:'タイムテーブル確定',s:28,e:32},{name:'スタッフ打ち合わせ',s:33,e:35},{name:'当日運営',s:36,e:36}]}},
+    tasks:[{name:'会場を予約する',s:0,e:7},{name:'告知文を公開する',s:5,e:10},{name:'参加者の受付を開始',s:10,e:30},{name:'景品を手配する',s:14,e:28},{name:'順位の集計方法を確認する',s:25,e:28},{name:'タイムテーブル確定',s:28,e:32},{name:'スタッフ打ち合わせ',s:33,e:35},{name:'当日運営',s:36,e:36}],
+    packing:[...PACK_COMMON, ...PACK_PRIZE4]}},
   gunslinger:{label:'【テンプレ】ガンスリンガー大会', note:'対戦相手をランダムに決め、1戦のみで次々と対戦する、カジュアルで盛り上がる形式です。',
     data:{cap:24,unit:'名',fee:'1,000円（当日支払い）',rule:'スタンダードレギュレーション\nガンスリンガー形式（対戦相手を毎回ランダムに決定し、1戦のみ対戦。勝利数で順位決定）',over:'毎回ランダムな相手と1本勝負で対戦する、カジュアルで盛り上がりやすい形式です。',sched:'09:30 受付開始\n10:00 開会・ルール説明\n10:15 ガンスリンガー形式で対戦\n14:00 表彰・閉会',prize:'優勝：賞品\n参加賞：ステッカー',
-    tasks:[{name:'会場を予約する',s:0,e:7},{name:'告知文を公開する',s:5,e:10},{name:'参加者の受付を開始',s:10,e:25},{name:'景品を手配する',s:14,e:24},{name:'対戦相手の決め方（くじ等）を準備する',s:20,e:25},{name:'タイムテーブル確定',s:26,e:29},{name:'スタッフ打ち合わせ',s:30,e:31},{name:'当日運営',s:32,e:32}]}},
+    tasks:[{name:'会場を予約する',s:0,e:7},{name:'告知文を公開する',s:5,e:10},{name:'参加者の受付を開始',s:10,e:25},{name:'景品を手配する',s:14,e:24},{name:'対戦相手の決め方（くじ等）を準備する',s:20,e:25},{name:'タイムテーブル確定',s:26,e:29},{name:'スタッフ打ち合わせ',s:30,e:31},{name:'当日運営',s:32,e:32}],
+    packing:[...PACK_COMMON, ...PACK_PRIZE4]}},
   casual:{label:'【テンプレ】カジュアル交流会', note:'勝敗にこだわらない自由対戦。初心者歓迎の交流イベント向けです。',
     data:{cap:20,unit:'名',fee:'500円（当日支払い）',rule:'自由対戦（順位付けなし）。初心者歓迎、対戦相手は自由に選べます',over:'勝敗や順位にこだわらず、気軽にカードゲームを楽しんでいただく交流イベントです。',sched:'10:00 受付開始・自由対戦\n15:30 希望者で記念撮影\n16:00 閉会',prize:'（順位付けを行わないため、賞品は用意しません。参加賞のみご用意いただく場合も）',
-    tasks:[{name:'会場を予約する',s:0,e:7},{name:'告知文を公開する',s:5,e:10},{name:'参加者の受付を開始',s:10,e:20},{name:'タイムテーブル確定',s:18,e:21},{name:'スタッフ打ち合わせ',s:22,e:23},{name:'当日運営',s:24,e:24}]}},
+    tasks:[{name:'会場を予約する',s:0,e:7},{name:'告知文を公開する',s:5,e:10},{name:'参加者の受付を開始',s:10,e:20},{name:'タイムテーブル確定',s:18,e:21},{name:'スタッフ打ち合わせ',s:22,e:23},{name:'当日運営',s:24,e:24}],
+    packing:[...PACK_COMMON, {name:'名札'}]}},
 };
 const FORMAT_TEMPLATES = {'スイス＆トーナメント':'swiss_cut','スイスのみ':'swiss_only','ガンスリンガー':'gunslinger','交流会':'casual'};
 function buildTemplateList(){
@@ -1205,6 +1251,9 @@ function closeTemplates(){ hideM('tModal'); }
 function templateTasks(key){   // テンプレのタスク初期セット（今日からの日数で持っておき、作成時点の日付に合わせて計算する）
   return (TEMPLATES[key].data.tasks || []).map(t => ({name:t.name, who:[], s:addD(TODAY,t.s), e:addD(TODAY,t.e), st:'todo', origin:'manual'}));
 }
+function templatePacking(key){   // テンプレの持ち物初期セット（決定ログ65）
+  return (TEMPLATES[key].data.packing || []).map(p => ({name:p.name, qty:p.qty || '', note:'', who:[]}));
+}
 function useTemplate(key){
   if(needTfa(() => useTemplate(key))) return;
   closeTemplates();
@@ -1212,6 +1261,7 @@ function useTemplate(key){
   fillEvent('', TEMPLATES[key].data);
   prefillSchedGen();
   initTasks(templateTasks(key));
+  initPack(templatePacking(key));
   modCheck(); updPv();
   $('chat').innerHTML = '';
   INTRO = 'free'; step = STEPS.length;
@@ -1227,7 +1277,7 @@ function newEvent(){ if(needTfa(newEvent)) return; setupEvent('新規イベン�
 function setupEvent(name, isNew){
   curName = name; myRole = isNew ? 'owner' : roleOf(name);
   closeAI(); closeMembers(); closePlans();
-  ['crumbName','crumbB','crumbG','crumbP','crumbS','crumbW'].forEach(i => $(i).textContent = name);
+  ['crumbName','crumbB','crumbG','crumbP','crumbS','crumbSf','crumbW'].forEach(i => $(i).textContent = name);
   document.body.classList.toggle('role-editor', myRole === 'editor');
   $('roleNote').style.display = myRole === 'editor' ? 'block' : 'none';
   fillEvent(isNew ? '' : name, isNew ? null : SAMPLES[name]);
@@ -1905,18 +1955,110 @@ const PACKSET = {
   ],
 };
 let PACK = [];
-function initPack(list){ PACK = list.map(x => ({...x, who:(x.who || []).map(w => ({...w}))})); buildPack(); }
+function initPack(list){ PACK = list.map(x => ({...x, done:!!x.done, who:(x.who || []).map(w => ({...w}))})); buildPack(); }
 function togglePackPerson(i,wi){ PACK[i].who[wi].done = !PACK[i].who[wi].done; buildPack(); }
+function togglePackDone(i){ PACK[i].done = !PACK[i].done; buildPack(); }
+function stepPackQty(i,delta){
+  const cur = (PACK[i].qty === '' || PACK[i].qty == null) ? 0 : +PACK[i].qty;
+  PACK[i].qty = Math.max(0, cur + delta);
+  buildPack();
+}
 function buildPack(){
-  $('packList').innerHTML = PACK.length ? `<div class="pack-wrap">${PACK.map((p,i) => `
-      <div class="pack-item">
-        <button type="button" class="pack-head" onclick="openSheet('pack',${i})"><b>${esc(p.name) || '（無題）'}</b>${p.qty !== '' && p.qty != null ? `<span class="pack-qty">${esc(p.qty)}個</span>` : ''}${p.note ? `<small>${esc(p.note)}</small>` : ''}</button>` +
-        (p.who.length ? `<div class="pack-who">${p.who.map((w,wi) => `
-          <div class="pack-person ${w.done ? 'done' : ''}">
-            <button type="button" class="pack-chk" onclick="togglePackPerson(${i},${wi})" aria-label="${w.done ? '未持参に戻す' : '持参済みにする'}"><span class="c">${w.done ? '✓' : ''}</span></button>
-            <span class="pn">${esc(staffName(w.id)) || '（不明）'}</span>${w.qty !== '' && w.qty != null ? `<span class="pq">${esc(w.qty)}個</span>` : ''}
-          </div>`).join('')}</div>` : '<div class="pack-nowho">担当未設定</div>') +
-      `</div>`).join('')}</div>` : '<div class="bempty">まだ持ち物がありません</div>';
+  if(!PACK.length){ $('packList').innerHTML = '<div class="bempty">まだ持ち物がありません</div>'; return; }
+  $('packList').innerHTML = `<div class="pack-table-wrap"><div class="pack-grid">
+    <div class="pack-row pack-row-head"><div class="pack-c pack-c-chk">チェック</div><div class="pack-c pack-c-name">持ち物</div><div class="pack-c pack-c-qty">個数</div><div class="pack-c pack-td-who">担当</div><div class="pack-c pack-c-act"></div></div>
+    <div class="pack-rows" id="packRows">${PACK.map((p,i) => `
+      <div class="pack-row ${p.done ? 'row-done' : ''}" data-i="${i}" onpointerdown="packRowPointerDown(event,${i})">
+        <div class="pack-c pack-c-chk"><button type="button" class="pack-done ${p.done ? 'on' : ''}" onclick="togglePackDone(${i})" aria-label="${p.done ? '未完了に戻す' : '持ち物を準備済みにする'}"><span class="c">${p.done ? '✓' : ''}</span></button></div>
+        <div class="pack-c pack-c-name pack-td-name"><b>${esc(p.name) || '（無題）'}</b>${p.note ? `<small>${esc(p.note)}</small>` : ''}</div>
+        <div class="pack-c pack-c-qty"><div class="pack-qty-stepper">
+          <button type="button" class="pack-qstep" onclick="stepPackQty(${i},-1)" aria-label="個数を減らす">−</button>
+          <span class="pack-qval">${p.qty !== '' && p.qty != null ? esc(p.qty) : '—'}</span>
+          <button type="button" class="pack-qstep" onclick="stepPackQty(${i},1)" aria-label="個数を増やす">＋</button>
+        </div></div>
+        <div class="pack-c pack-td-who">${p.who.length ? p.who.map((w,wi) => `
+          <button type="button" class="pack-who-chip ${w.done ? 'done' : ''}" onclick="togglePackPerson(${i},${wi})" aria-label="${w.done ? '未持参に戻す' : '持参済みにする'}"><span class="c">${w.done ? '✓' : ''}</span>${esc(staffName(w.id)) || '（不明）'}${w.qty !== '' && w.qty != null ? `<span class="q">　${esc(w.qty)}個</span>` : ''}</button>`).join('') : '<span class="pack-nowho">未設定</span>'}</div>
+        <div class="pack-c pack-c-act">
+          <button type="button" class="pack-act" onclick="openSheet('pack',${i})" aria-label="編集" title="編集">✎</button>
+          <button type="button" class="pack-act danger" onclick="packDeleteArmed(this,${i})" aria-label="削除" title="削除">✕</button>
+        </div>
+      </div>`).join('')}</div>
+  </div></div>`;
+}
+function packDeleteArmed(btn, i){   // 他の削除と同じ「2回タップ」（誤タップ対策）
+  if(!btn.classList.contains('armed')){
+    btn.classList.add('armed');
+    btn._delTimer = setTimeout(() => btn.classList.remove('armed'), 3000);
+    return;
+  }
+  clearTimeout(btn._delTimer);
+  PACK.splice(i,1); buildPack();
+  showToast('✓ 持ち物を削除しました');
+}
+// 持ち物の並べ替え（決定ログ67）：行を長押しすると掴め、指・マウスを動かした分だけ縦に動く。
+// 短い（0.45秒未満の）動きは普通のスクロール・タップとして扱い、並べ替えは始めない。
+let packPress = null, packPressTimer = null, packDrag = null;
+function packRowPointerDown(ev, i){
+  if(ev.target.closest('button') || (ev.button != null && ev.button !== 0)) return;
+  const row = ev.currentTarget;
+  packPress = {row, i, startX:ev.clientX, startY:ev.clientY};
+  packPressTimer = setTimeout(() => packDragBegin(), 450);
+  document.addEventListener('pointermove', packPressWatch);
+  document.addEventListener('pointerup', packPressCancel);
+  document.addEventListener('pointercancel', packPressCancel);
+}
+function packPressWatch(ev){
+  if(!packPress) return;
+  if(Math.abs(ev.clientX - packPress.startX) > 10 || Math.abs(ev.clientY - packPress.startY) > 10) packPressCancel();
+}
+function packPressCancel(){
+  clearTimeout(packPressTimer); packPressTimer = null; packPress = null;
+  document.removeEventListener('pointermove', packPressWatch);
+  document.removeEventListener('pointerup', packPressCancel);
+  document.removeEventListener('pointercancel', packPressCancel);
+}
+function packDragBegin(){
+  document.removeEventListener('pointermove', packPressWatch);
+  document.removeEventListener('pointerup', packPressCancel);
+  document.removeEventListener('pointercancel', packPressCancel);
+  if(!packPress) return;
+  const {row, startY} = packPress;
+  row.style.touchAction = 'none';
+  packDrag = {el:row, grabOffset: startY - row.getBoundingClientRect().top};
+  row.classList.add('dragging');
+  document.addEventListener('pointermove', packDragPointerMove, {passive:false});
+  document.addEventListener('pointerup', packDragEnd);
+  document.addEventListener('pointercancel', packDragEnd);
+  if(navigator.vibrate) navigator.vibrate(15);
+}
+function packDragPointerMove(ev){
+  if(!packDrag) return;
+  ev.preventDefault();
+  const d = packDrag, el = d.el;
+  el.style.transform = 'none';
+  let moved = true, guard = 0;
+  while(moved && guard++ < 50){
+    moved = false;
+    const rect = el.getBoundingClientRect();
+    const curTop = ev.clientY - d.grabOffset, curCenter = curTop + rect.height / 2;
+    const next = el.nextElementSibling;
+    if(next){ const nr = next.getBoundingClientRect(); if(curCenter > nr.top + nr.height / 2){ next.insertAdjacentElement('afterend', el); moved = true; continue; } }
+    const prev = el.previousElementSibling;
+    if(prev){ const pr = prev.getBoundingClientRect(); if(curCenter < pr.top + pr.height / 2){ prev.insertAdjacentElement('beforebegin', el); moved = true; } }
+  }
+  const natural = el.getBoundingClientRect();
+  el.style.transform = `translateY(${ev.clientY - d.grabOffset - natural.top}px)`;
+}
+function packDragEnd(){
+  if(!packDrag) return;
+  const d = packDrag;
+  d.el.style.transform = ''; d.el.style.touchAction = ''; d.el.classList.remove('dragging');
+  document.removeEventListener('pointermove', packDragPointerMove);
+  document.removeEventListener('pointerup', packDragEnd);
+  document.removeEventListener('pointercancel', packDragEnd);
+  PACK = [...$('packRows').querySelectorAll('.pack-row')].map(r => PACK[+r.dataset.i]);
+  packDrag = null; packPress = null;
+  buildPack();
 }
 function draftPickWho(ev){
   openPick(ev, 'sheet_packwho', {title:'担当を選択（複数可）', options:staffOpts,
@@ -1940,7 +2082,6 @@ function packWhoFieldHTML(d){
 }
 function showToast(msg){ const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2600); }
 function initStaff(st, sh){ STAFF = st.map(x => ({...x, roles:[...(x.roles || [])]})); SHIFTS = sh.map((x,i) => ({c:i % 8, ...x, staff:[...x.staff]})); buildStaff(); buildShifts(); }
-function openStaffLink(){ const v = ($('f_stafflink').value || '').trim(); if(!v) return showToast('連絡用リンクが未設定です'); window.open(v, '_blank', 'noopener'); }
 
 const staffName = id => { const s = STAFF.find(x => x.id === id); return s ? (s.name || '（名前未入力）') : ''; };
 const shiftLabel = h => h.staff.length ? esc(h.staff.map(staffName).join('、')) : '<span class="ph">選択してください</span>';
@@ -1960,7 +2101,7 @@ function renderStaffSummary(){
   $('stSum').innerHTML = STAFF.length ? STAFF.map(s => {
     const mine = SHIFTS.filter(h => h.staff.includes(s.id)).sort((a,b) => (a.d + a.s).localeCompare(b.d + b.s));
     return `<div class="sum-card"><b>${esc(s.name || '（名前未入力）')}<span class="r">${esc((s.roles || []).join('・'))}</span></b>` +
-      (mine.length ? mine.map(h => `<div class="s">${md(h.d)} ${h.s}–${h.e}　${esc(h.place) || '（持ち場未入力）'}</div>`).join('') : '<div class="none">シフト未割り当て</div>') + '</div>';
+      (mine.length ? mine.map(h => `<div class="s">${md(h.d)} ${h.s}–${h.e}　${esc(h.place) || '（シフト名未入力）'}</div>`).join('') : '<div class="none">シフト未割り当て</div>') + '</div>';
   }).join('') : '<div class="g-empty" style="grid-column:1/-1">スタッフを追加すると、ここに予定が表示されます。</div>';
 }
 function addStaff(){ openSheet('staff', null); }
@@ -1992,43 +2133,43 @@ function renderStaffBoard(){
     `<div class="pchips">${groups.get(k).map(i => `<button type="button" class="pchip ${STAFF[i].email ? 'acct' : ''}" onclick="openSheet('staff',${i})">${esc(STAFF[i].name) || '（名前未入力）'}</button>`).join('')}</div></section>`).join('');
 }
 
-/* シフト：横向きの時間軸（スライド式）。持ち場ごとの行に、時間に合わせてシフトを並べる */
+/* シフト：縦軸の1日タイムライン。シフト名ごとの列に、時間に合わせてシフトを並べる */
 const toMin = hm => +hm.slice(0,2) * 60 + +hm.slice(3,5);
 const wd = d => '日月火水木金土'[D(d).getUTCDay()];
-const HPW = 92;   // 1時間あたりの幅(px)
-const LANE_H = 58;
 const PALETTE = [
   {bg:'#E3EEFA', bd:'#4F81C4'}, {bg:'#FBF0C8', bd:'#D9AE2B'}, {bg:'#E6F6F2', bd:'#2FA58A'}, {bg:'#EEE8FA', bd:'#8B6FD1'},
   {bg:'#DDF3F7', bd:'#2BA3B8'}, {bg:'#FDEBD9', bd:'#E58A2E'}, {bg:'#EDF0F4', bd:'#7B8794'}, {bg:'#FCE8E6', bd:'#E0584D'} ];
 const shiftColor = h => PALETTE[(h.c || 0) % PALETTE.length];
-function packLanes(items){   // 同じ持ち場で時間が重なるシフトは、上下に分ける
+function packLanes(items){   // 同じシフト名で時間が重なるシフトは、左右に分ける
   const ends = [];
   items.forEach(it => { let l = ends.findIndex(e => e <= it.s); if(l < 0){ l = ends.length; ends.push(0); } ends[l] = it.e; it.lane = l; });
   return Math.max(1, ends.length);
 }
-function shiftBlock(x, start){
+const VPH = 80;   // 1時間あたりの高さ(px)（縦軸タイムライン）
+const LANE_W = 136;
+function shiftBlockV(x, start){
   const h = x.h, n = h.staff.length, need = +h.need || 1, col = shiftColor(h);
   const dup = h.staff.some(id => SHIFTS.some((o,j) => j !== x.i && o.staff.includes(id) && overlaps(h,o)));
-  const left = (x.s - start) / 60 * HPW, width = Math.max(46, (x.e - x.s) / 60 * HPW - 3);
-  return `<button type="button" class="tl-blk" style="left:${left}px;width:${width}px;top:${x.lane * LANE_H + 4}px;height:${LANE_H - 6}px;background:${col.bg};border-color:${col.bd}" onclick="openSheet('shift',${x.i})">` +
+  const top = (x.s - start) / 60 * VPH, height = Math.max(36, (x.e - x.s) / 60 * VPH - 3);
+  return `<button type="button" class="tlv-blk" style="top:${top}px;height:${height}px;left:${x.lane * LANE_W + 4}px;width:${LANE_W - 10}px;background:${col.bg};border-color:${col.bd}" onclick="openSheet('shift',${x.i})">` +
     `<b>${h.s}–${h.e}</b><small>${n}/${need}名${n < need ? '<span class="mk short">不足</span>' : ''}${dup ? '<span class="mk dup">⚠重複</span>' : ''}</small><small class="who">${esc(h.staff.map(staffName).join('、')) || '担当未設定'}</small></button>`;
 }
 function renderShiftBoard(){
   const el = $('bd-shift');
-  if(!SHIFTS.length){ el.innerHTML = '<div class="g-empty">まだシフトがありません。「＋ シフトを追加」から登録してください。</div>'; return; }
-  el.innerHTML = [...new Set(SHIFTS.map(h => h.d))].sort().map(d => {
+  const dates = SHIFTS.length ? [...new Set(SHIFTS.map(h => h.d))].sort() : [($('f_date') && $('f_date').value) || '2026-04-19'];
+  el.innerHTML = dates.map(d => {
     const items = SHIFTS.map((h,i) => ({h, i, s:toMin(h.s), e:Math.max(toMin(h.e), toMin(h.s) + 30)})).filter(x => x.h.d === d);
-    const start = Math.floor(Math.min(...items.map(x => x.s)) / 60) * 60, end = Math.ceil(Math.max(...items.map(x => x.e)) / 60) * 60;
-    const W = (end - start) / 60 * HPW;
+    const start = 0, end = 24 * 60;   // 香盤表は常に0時〜24時（決定ログ69。シフトが無くてもブランクの枠を見せる）
+    const H = (end - start) / 60 * VPH;
     const places = new Map();
     items.sort((a,b) => a.s - b.s || a.e - b.e).forEach(x => { const k = (x.h.place || '').trim(); if(!places.has(k)) places.set(k, []); places.get(k).push(x); });
-    const rows = [...places.entries()].map(([k, list]) => {
+    const cols = [...places.entries()].map(([k, list]) => {
       const lanes = packLanes(list);
-      return `<div class="tl-row"><div class="tl-label" style="min-height:${lanes * LANE_H}px">${esc(k) || '（持ち場なし）'}</div><div class="tl-track" style="width:${W}px;height:${lanes * LANE_H}px;--hpw:${HPW}px">${list.map(x => shiftBlock(x, start)).join('')}</div></div>`;
+      return `<div class="tlv-col" style="--cw:${lanes * LANE_W}px"><div class="tlv-label">${esc(k) || '（シフト名未入力）'}</div><div class="tlv-track" style="height:${H}px;--vph:${VPH}px">${list.map(x => shiftBlockV(x, start)).join('')}</div></div>`;
     }).join('');
     const ticks = []; for(let m = start; m < end; m += 60) ticks.push(m);
-    return `<section class="tl"><header>${md(d)}（${wd(d)}）<span class="cnt">${items.length}件</span><button type="button" class="b-plus" onclick="openSheet('shift',null,{d:'${d}'})" aria-label="この日に追加">＋</button></header>` +
-      `<div class="tl-scroll"><div class="tl-inner"><div class="tl-axis"><div class="tl-corner"></div><div class="tl-ticks" style="width:${W}px">${ticks.map(m => `<div class="tl-tick" style="left:${(m - start) / 60 * HPW}px">${String(m / 60).padStart(2,'0')}:00</div>`).join('')}</div></div>${rows}</div></div></section>`;
+    return `<section class="tlv"><header>${md(d)}（${wd(d)}）<span class="cnt">${items.length}件</span><button type="button" class="b-plus" onclick="openSheet('shift',null,{d:'${d}'})" aria-label="この日に追加">＋</button></header>` +
+      `<div class="tlv-scroll"><div class="tlv-inner"><div class="tlv-axis"><div class="tlv-corner"></div><div class="tlv-ticks" style="height:${H}px">${ticks.map(m => `<div class="tlv-tick" style="top:${(m - start) / 60 * VPH}px">${String(m / 60).padStart(2,'0')}:00</div>`).join('')}</div></div>${cols}</div></div></section>`;
   }).join('');
 }
 
@@ -2068,11 +2209,10 @@ function doDup(){
   const ck = id => $(id).checked, f = id => $(id).value;
   const oldDate = f('f_date'), newDate = f('dDate'), days = (oldDate && newDate) ? diff(oldDate, newDate) : 0;
   const oldDateEnd = f('f_date_end');
-  const d = {date:newDate, date_end: oldDateEnd ? addD(oldDateEnd, days) : '', start:f('f_start'), end:f('f_end'), venue:'', addr:'', cap:'', unit:f('f_unit'), fee:'', rule:'', over:'', sched:'', prize:'', url:'', contact:'', stafflink:''};
+  const d = {date:newDate, date_end: oldDateEnd ? addD(oldDateEnd, days) : '', start:f('f_start'), end:f('f_end'), venue:'', addr:'', cap:'', unit:f('f_unit'), fee:'', rule:'', over:'', sched:'', prize:'', url:'', contact:''};
   if(ck('dBasic')) Object.assign(d, {venue:f('f_venue'), addr:f('f_addr'), cap:f('f_cap'), fee:f('f_fee')});
   if(ck('dDetail')) Object.assign(d, {rule:f('f_rule'), over:f('f_over'), sched:f('f_sched'), prize:f('f_prize')});
   if(ck('dContact')) Object.assign(d, {url:f('f_url'), contact:f('f_contact')});
-  if(ck('dStaff')) Object.assign(d, {stafflink:f('f_stafflink')});
   SAMPLES[nn] = d;
   BUDSET[nn] = ck('dBudget') ? BUDGET.map(b => [b.name, b.type, +b.unit || 0, +b.qty || 1, b.memo]) : [];
   TASKSET[nn] = ck('dTasks') ? TASKS.map(x => ({...x, who:[], st:'todo', s:addD(x.s, days), e:addD(x.e, days)})) : [];
@@ -2124,15 +2264,17 @@ const ENT = {
   shift:{ label:'シフト', empty:'まだシフトがありません。「＋ シフトを追加」から登録してください。',
     list:() => SHIFTS,
     blank:() => { const last = SHIFTS[SHIFTS.length-1]; return {d:last ? last.d : ($('f_date').value || '2026-04-19'), s:last ? last.e : '10:00', e:last ? (last.e < '22:00' ? addHour(last.e) : last.e) : '12:00', place:'', need:1, c:SHIFTS.length % 8, staff:[]}; },
-    fields:[{k:'d',l:'日付',t:'date'},{k:'s',l:'開始',t:'time',half:true},{k:'e',l:'終了',t:'time',half:true},{k:'place',l:'持ち場',t:'text',ph:'例）受付'},{k:'need',l:'必要人数',t:'number'},{k:'c',l:'色（シフトごとに自由に選べます）',t:'color'},
-            {k:'staff',l:'担当スタッフ（複数選択可）',t:'pick',pt:'担当スタッフを選択（複数可）',options:staffOpts,label:d => shiftLabel(d),note:() => STAFF.length ? '' : 'スタッフ表にスタッフを追加してください'}],
+    fields:[{k:'d',l:'日付',t:'date'},
+            {k:'staff',l:'担当スタッフ（複数選択可）',t:'pick',pt:'担当スタッフを選択（複数可）',options:staffOpts,label:d => shiftLabel(d),note:() => STAFF.length ? '' : 'スタッフ表にスタッフを追加してください'},
+            {k:'s',l:'開始',t:'timeedit',half:true},{k:'e',l:'終了',t:'timeedit',half:true},
+            {k:'place',l:'シフト名',t:'text',ph:'例）受付'},{k:'need',l:'必要人数',t:'number'},{k:'c',l:'色（シフトごとに自由に選べます）',t:'color'}],
     valid:d => !d.d || !d.s || !d.e ? '日付と時間を入力してください' : '',
     fix:d => { d.need = Math.max(1, +d.need || 1); if(d.e < d.s) d.e = d.s; },
     after:() => buildShifts(), del:i => delShift(i),
-    row:(h,i) => mrow('shift', i, `${md(h.d)} ${h.s}–${h.e}　${esc(h.place) || '（持ち場未入力）'}`, `担当：${esc(h.staff.map(staffName).join('、')) || '未設定'}　必要${h.need}名`, shiftStatus(i)) },
+    row:(h,i) => mrow('shift', i, `${md(h.d)} ${h.s}–${h.e}　${esc(h.place) || '（シフト名未入力）'}`, `担当：${esc(h.staff.map(staffName).join('、')) || '未設定'}　必要${h.need}名`, shiftStatus(i)) },
   pack:{ label:'持ち物', empty:'まだ持ち物がありません。「＋ 持ち物を追加」から登録してください。',
     list:() => PACK,
-    blank:() => ({name:'', qty:'', note:'', who:[]}),
+    blank:() => ({name:'', qty:'', note:'', done:false, who:[]}),
     fields:[{k:'name',l:'持ち物名',t:'text',ph:'例）BOX（賞品用）'},
             {k:'qty',l:'個数（全体で必要な数・任意）',t:'number',ph:'例）50',half:true},
             {k:'note',l:'備考',t:'text',half:true},
@@ -2153,6 +2295,11 @@ function fieldHTML(f, d){
   else if(f.t === 'pick') inp = `<button type="button" class="in asg" id="${id}" onclick="sheetPick(event,'${f.k}')">${f.label(d)}</button>`;
   else if(f.t === 'packwho') inp = packWhoFieldHTML(d);
   else if(f.t === 'tags') inp = tagsFieldHTML(f, d);
+  else if(f.t === 'timeedit') inp = `<div class="time-wrap">` +
+      `<input class="in" id="${id}" type="text" inputmode="numeric" placeholder="--:--" value="${esc(v ?? '')}" oninput="timeTextInput('${f.k}',this)" onfocus="this.select()">` +
+      `<button type="button" class="time-btn" onclick="openNativeTime('${f.k}')" aria-label="時刻を選ぶ">🕒</button>` +
+      `<input class="time-native" id="${id}_native" type="time" tabindex="-1" value="${esc(v ?? '')}" oninput="syncTimeFromNative('${f.k}',this.value)">` +
+    `</div>`;
   else inp = `<input class="in" id="${id}" type="${f.t}" ${f.t==='number'?'inputmode="numeric"':''} ${f.list?`list="${f.list}"`:''} value="${esc(v ?? '')}" placeholder="${esc(f.ph || '')}" oninput="sheetSet('${f.k}',this.value)">`;
   return `<div class="fld ${f.half ? 'half' : ''}"><label>${f.l}</label>${inp}</div>`;
 }
@@ -2202,6 +2349,26 @@ function closeSheet(){ $('shScrim').classList.remove('open'); $('bsheet').classL
 function sheetSet(k,v){ SH.draft[k] = v; const E = ENT[SH.e]; if(E.live) E.live(SH.draft); }
 function colorSet(k,i){ SH.draft[k] = i; document.querySelectorAll(`#sf_${k} .sw`).forEach((b,j) => b.classList.toggle('on', j === i)); }
 function segSet(k,v){ SH.draft[k] = v; document.querySelectorAll(`#sf_${k} .chip`).forEach(c => c.classList.toggle('on', c.dataset.v === v)); }
+function timeTextInput(k, el){   // 時刻を直接タイプして編集（決定ログ69。時計アイコンの他に、数字をそのまま打てるように）
+  const digits = el.value.replace(/[^0-9]/g, '').slice(0,4);
+  el.value = digits.length > 2 ? digits.slice(0,2) + ':' + digits.slice(2) : digits;
+  if(digits.length === 4){
+    const v = String(Math.min(23, +digits.slice(0,2))).padStart(2,'0') + ':' + String(Math.min(59, +digits.slice(2,4))).padStart(2,'0');
+    el.value = v; SH.draft[k] = v;
+    const nat = $('sf_' + k + '_native'); if(nat) nat.value = v;
+    const E = ENT[SH.e]; if(E.live) E.live(SH.draft);
+  }
+}
+function openNativeTime(k){
+  const nat = $('sf_' + k + '_native');
+  if(nat && nat.showPicker){ try{ nat.showPicker(); return; }catch(e){} }
+  $('sf_' + k).focus();
+}
+function syncTimeFromNative(k, v){
+  SH.draft[k] = v;
+  const el = $('sf_' + k); if(el) el.value = v;
+  const E = ENT[SH.e]; if(E.live) E.live(SH.draft);
+}
 function sheetPick(ev,k){
   const f = ENT[SH.e].fields.find(x => x.k === k);
   openPick(ev, 'sheet_' + k, {title:f.pt, options:f.options, get:() => SH.draft[k], set:v => { SH.draft[k] = v; }, after:() => { $('sf_' + k).innerHTML = f.label(SH.draft); }, note:f.note});
@@ -2261,7 +2428,7 @@ function setPlan(k){ PLAN = k; renderPlanUI(); closePlans(); showToast(`（モ�
 function openPlans(){ renderPlanUI(); $('pScrim').classList.add('open'); $('pModal').classList.add('open'); }
 function closePlans(){ $('pScrim').classList.remove('open'); $('pModal').classList.remove('open'); }
 
-const EV_TABS = [['event','イベント概要'],['budget','予算管理'],['gantt','タスク管理'],['pack','持ち物リスト'],['staff','スタッフ・シフト'],['swiss','スイス計算']];
+const EV_TABS = [['event','概要'],['budget','予算'],['pack','持ち物'],['staff','スタッフ'],['shift','シフト'],['gantt','タスク'],['swiss','スイス計算']];
 EV_TABS.forEach(([id]) => document.querySelector('#' + id + ' .crumb').insertAdjacentHTML('afterend',
   `<nav class="evtabs" aria-label="イベントのメニュー">${EV_TABS.map(([k,l]) => `<button type="button" class="${k === id ? 'on' : ''}" ${k === id ? 'aria-current="page"' : ''} onclick="go('${k}')">${l}</button>`).join('')}</nav>`));
 renderLogin(); renderAccount();
