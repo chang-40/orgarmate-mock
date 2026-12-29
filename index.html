@@ -344,9 +344,9 @@
   /* 持ち物リスト（決定ログ50・52・66：表形式、人ごとの数・チェックはチップで維持） */
   .pack-add{flex:none;width:40px;height:40px;border-radius:50%;background:var(--brand-dark);color:#fff;border:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;line-height:1;padding:0;}
   .pack-add:hover{background:var(--brand-darker);}
-  .pack-table-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:62vh;width:fit-content;max-width:100%;}
-  .pack-grid{min-width:600px;}
-  .pack-row{display:grid;grid-template-columns:64px 150px 112px 180px 94px;align-items:center;border-bottom:1px solid var(--line);}
+  .pack-table-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;width:fit-content;max-width:100%;}
+  .pack-grid{min-width:760px;}
+  .pack-row{display:grid;grid-template-columns:64px 150px 112px 180px 160px 94px;align-items:center;border-bottom:1px solid var(--line);}
   .pack-rows .pack-row:last-child{border-bottom:0;}
   .pack-row-head{font-size:11px;color:var(--text-soft);font-weight:700;position:sticky;top:0;z-index:12;background:#fff;border-radius:14px 14px 0 0;}
   .pack-c{padding:10px 12px;font-size:12.5px;min-width:0;}
@@ -360,7 +360,9 @@
   .pack-done.on{background:var(--teal);border-color:var(--teal);}
   .pack-row.row-done .pack-td-name b{text-decoration:line-through;color:var(--text-soft);}
   .pack-td-name b{font-size:13px;font-weight:700;word-break:break-word;}
-  .pack-td-name small{display:block;font-size:11px;color:var(--text-soft);word-break:break-word;margin-top:2px;}
+  .pack-c-name.pack-click,.pack-td-who.pack-click,.pack-td-note.pack-click{cursor:pointer;}
+  .pack-c-name.pack-click:hover,.pack-td-who.pack-click:hover,.pack-td-note.pack-click:hover{background:var(--brand-soft);}
+  .pack-td-note{font-size:11.5px;color:var(--text-soft);word-break:break-word;}
   .pack-qty-stepper{display:flex;align-items:center;gap:6px;}
   .pack-qstep{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:#fff;font-size:13px;line-height:1;flex:none;}
   .pack-qstep:hover{background:var(--brand-soft);}
@@ -379,19 +381,20 @@
   @media (max-width:720px){   /* 決定ログ67・68：固定列が狭い画面を圧迫するため、スマホの行は2段のカード風に積む（見出し行だけは別で、横1行のまま追従させる） */
     .pack-table-wrap{overflow:visible;width:100%;}
     .pack-grid{min-width:0;}
-    .pack-row{grid-template-columns:40px 1fr auto;grid-template-areas:"chk name act" ". qty qty" ". who who";row-gap:6px;padding:12px;}
+    .pack-row{grid-template-columns:40px 1fr auto;grid-template-areas:"chk name act" ". qty qty" ". who who" ". note note";row-gap:6px;padding:12px;}
     .pack-c{padding:0;position:static;background:transparent;}
     .pack-c-chk{grid-area:chk;align-self:start;}
     .pack-c-name{grid-area:name;}
     .pack-c-qty{grid-area:qty;}
     .pack-td-who{grid-area:who;}
+    .pack-td-note{grid-area:note;}
     .pack-c-act{grid-area:act;justify-self:end;align-self:start;}
     .pack-row-head{display:flex;align-items:center;gap:10px;top:100px;padding:8px 12px;border-bottom:1px solid var(--line);}
     .pack-row-head .pack-c{position:static;background:transparent;padding:0;flex:none;white-space:nowrap;}
     .pack-row-head .pack-c-chk{width:auto;justify-content:flex-start;}
     .pack-row-head .pack-c-name{flex:1 1 auto;}
     .pack-row-head .pack-c-qty,.pack-row-head .pack-td-who{width:auto;}
-    .pack-row-head .pack-c-act{display:none;}
+    .pack-row-head .pack-c-act,.pack-row-head .pack-td-note{display:none;}
   }
   /* 持ち物の追加・編集フォーム：担当ごとの数・チェック */
   .pw-wrap{display:flex;flex-direction:column;gap:8px;}
@@ -912,14 +915,16 @@
 <section class="screen" id="gantt">
   <div class="crumb"><button onclick="go('mypage')">マイページ</button> ／ <button onclick="go('event')" id="crumbG">イベント</button> ／ タスク管理</div>
   <div class="page-head"><h1 class="page-title jp">タスク管理</h1><button class="btn export" onclick="exportSheet('タスク管理')">📤 スプレッドシートにエクスポート</button></div>
-  <p class="page-sub">下の一覧でタスクを追加・編集できます。バー右端をドラッグして期間を調整することもできます。AI相談で決まったタスクも自動でここに並びます。</p>
-  <div class="legend"><span><i style="background:#CFE2F6"></i>未着手</span><span><i style="background:var(--accent)"></i>進行中</span><span><i style="background:var(--teal)"></i>完了</span><span><i style="background:var(--red)"></i>遅延（自動反映）</span></div>
-  <div class="gantt" id="gBox"></div>
+  <p class="page-sub">タスクを追加・編集できます。下のチャートでは、バー右端をドラッグして期間を調整することもできます。AI相談で決まったタスクも自動でここに並びます。</p>
+  <button class="add-row" onclick="addTask()">＋ タスクを追加</button>
 
-  <h2 class="jp" style="font-size:17px;margin:30px 0 10px">タスク一覧（ステータス別）</h2>
+  <h2 class="jp" style="font-size:17px;margin:20px 0 10px">タスク一覧（ステータス別）</h2>
   <div class="kanban" id="bd-task"></div>
   <div class="kdots" id="kdots"></div>
-  <button class="add-row" onclick="addTask()">＋ タスクを追加</button>
+
+  <h2 class="jp" style="font-size:17px;margin:30px 0 10px">日程表（ガントチャート）</h2>
+  <div class="legend"><span><i style="background:#CFE2F6"></i>未着手</span><span><i style="background:var(--accent)"></i>進行中</span><span><i style="background:var(--teal)"></i>完了</span><span><i style="background:var(--red)"></i>遅延（自動反映）</span></div>
+  <div class="gantt" id="gBox"></div>
   <div class="save-row"><button class="btn" onclick="go('event')">イベント管理に戻る</button></div>
 </section>
 
@@ -1977,18 +1982,19 @@ function stepPackQty(i,delta){
 function buildPack(){
   if(!PACK.length){ $('packList').innerHTML = '<div class="bempty">まだ持ち物がありません</div>'; return; }
   $('packList').innerHTML = `<div class="pack-table-wrap"><div class="pack-grid">
-    <div class="pack-row pack-row-head"><div class="pack-c pack-c-chk">チェック</div><div class="pack-c pack-c-name">持ち物</div><div class="pack-c pack-c-qty">個数</div><div class="pack-c pack-td-who">担当</div><div class="pack-c pack-c-act"></div></div>
+    <div class="pack-row pack-row-head"><div class="pack-c pack-c-chk">チェック</div><div class="pack-c pack-c-name">持ち物</div><div class="pack-c pack-c-qty">個数</div><div class="pack-c pack-td-who">担当</div><div class="pack-c pack-td-note">備考</div><div class="pack-c pack-c-act"></div></div>
     <div class="pack-rows" id="packRows">${PACK.map((p,i) => `
       <div class="pack-row ${p.done ? 'row-done' : ''}" data-i="${i}" onpointerdown="packRowPointerDown(event,${i})">
         <div class="pack-c pack-c-chk"><button type="button" class="pack-done ${p.done ? 'on' : ''}" onclick="togglePackDone(${i})" aria-label="${p.done ? '未完了に戻す' : '持ち物を準備済みにする'}"><span class="c">${p.done ? '✓' : ''}</span></button></div>
-        <div class="pack-c pack-c-name pack-td-name"><b>${esc(p.name) || '（無題）'}</b>${p.note ? `<small>${esc(p.note)}</small>` : ''}</div>
+        <div class="pack-c pack-c-name pack-td-name pack-click" onclick="openSheet('pack',${i})"><b>${esc(p.name) || '（無題）'}</b></div>
         <div class="pack-c pack-c-qty"><div class="pack-qty-stepper">
           <button type="button" class="pack-qstep" onclick="stepPackQty(${i},-1)" aria-label="個数を減らす">−</button>
           <span class="pack-qval">${p.qty !== '' && p.qty != null ? esc(p.qty) : '—'}</span>
           <button type="button" class="pack-qstep" onclick="stepPackQty(${i},1)" aria-label="個数を増やす">＋</button>
         </div></div>
-        <div class="pack-c pack-td-who">${p.who.length ? p.who.map((w,wi) => `
-          <button type="button" class="pack-who-chip ${w.done ? 'done' : ''}" onclick="togglePackPerson(${i},${wi})" aria-label="${w.done ? '未持参に戻す' : '持参済みにする'}"><span class="c">${w.done ? '✓' : ''}</span>${esc(staffName(w.id)) || '（不明）'}${w.qty !== '' && w.qty != null ? `<span class="q">　${esc(w.qty)}個</span>` : ''}</button>`).join('') : '<span class="pack-nowho">未設定</span>'}</div>
+        <div class="pack-c pack-td-who pack-click" onclick="openSheet('pack',${i})">${p.who.length ? p.who.map((w,wi) => `
+          <button type="button" class="pack-who-chip ${w.done ? 'done' : ''}" onclick="event.stopPropagation();togglePackPerson(${i},${wi})" aria-label="${w.done ? '未持参に戻す' : '持参済みにする'}"><span class="c">${w.done ? '✓' : ''}</span>${esc(staffName(w.id)) || '（不明）'}${w.qty !== '' && w.qty != null ? `<span class="q">　${esc(w.qty)}個</span>` : ''}</button>`).join('') : '<span class="pack-nowho">未設定</span>'}</div>
+        <div class="pack-c pack-td-note pack-click" onclick="openSheet('pack',${i})">${p.note ? esc(p.note) : ''}</div>
         <div class="pack-c pack-c-act">
           <button type="button" class="pack-act" onclick="openSheet('pack',${i})" aria-label="編集" title="編集">✎</button>
           <button type="button" class="pack-act danger" onclick="packDeleteArmed(this,${i})" aria-label="削除" title="削除">✕</button>
