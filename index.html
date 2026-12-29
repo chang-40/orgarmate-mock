@@ -1216,29 +1216,36 @@ SAMPLES['関西ポケカ祭り 2026'] = {date:'2026-09-20',date_end:'2026-09-21'
 const ROLES = {'関西ポケカ祭り 2026':'editor'};          // 招待されたイベント
 
 /* ---------- テンプレートから作る（プロンプトプリセット。決定ログ48） ---------- */
-const PACK_COMMON = [  // テンプレ共通の持ち物プリセット（決定ログ65）
-  {name:'卓番（テーブル番号表示）'},{name:'集金箱',qty:'1'},{name:'筆記用具'},
-  {name:'受付名簿・参加者リスト',qty:'1'},{name:'対戦結果記入用紙'},{name:'タイマー',qty:'1'},
-  {name:'ゴミ袋'},{name:'延長コード・電源タップ'},{name:'参加賞'},
+const PACK_COMMON = [  // テンプレ共通の持ち物プリセット（決定ログ65。個数は、入れている以上1つは必要という考えで既定1にする。決定ログ71）
+  {name:'卓番（テーブル番号表示）',qty:'1'},{name:'集金箱',qty:'1'},{name:'筆記用具',qty:'1'},
+  {name:'受付名簿・参加者リスト',qty:'1'},{name:'対戦結果記入用紙',qty:'1'},{name:'タイマー',qty:'1'},
+  {name:'ゴミ袋',qty:'1'},{name:'延長コード・電源タップ',qty:'1'},{name:'参加賞',qty:'1'},
 ];
 const PACK_PRIZE4 = [{name:'景品（1位）',qty:'1'},{name:'景品（2位）',qty:'1'},{name:'景品（3位）',qty:'1'},{name:'景品（4位）',qty:'1'}];
+/* 予算プリセット（決定ログ71）: 単価必須のバリデーションを変えず、仮の単価1円で置いておき、編集してもらう方式。
+   行動経済学でいう「エンダウド・プログレス効果」（何もない状態より、少しでも埋まっていると完成させたくなる）を狙う。
+   予算・持ち物・タスクは名前が似て非なるもの（景品代／景品／景品を手配する、等）なので、無理に1対1で揃えない */
+const BUD_COMMON = [   // [項目名, 区分, 単価, 数, メモ]
+  ['参加費収入','income',1,1,''],['会場費','expense',1,1,''],['消耗品費','expense',1,1,''],['印刷費','expense',1,1,''],
+];
+const BUD_PRIZE = [['景品代','expense',1,1,'']];
 const TEMPLATES = {
   swiss_cut:{label:'【テンプレ】スイス＆トーナメント大会', note:'スイスドロー予選＋上位進出者によるトーナメント決勝。もっとも定番の形式です。',
     data:{cap:32,unit:'名',fee:'1,000円（当日支払い）',rule:'スタンダードレギュレーション\nスイスドロー3回戦＋上位4名による決勝トーナメント',over:'スイスドローで予選を行い、上位進出者でトーナメント形式の決勝を行う、オーソドックスな大会形式です。',sched:'09:30 受付開始\n10:00 開会・ルール説明\n10:15 予選スイスドロー\n14:30 決勝トーナメント\n16:30 表彰・閉会',prize:'優勝：プロモカード＋賞品\n準優勝：賞品\n参加賞：ステッカー',
     tasks:[{name:'会場を予約する',s:0,e:7},{name:'告知文を公開する',s:5,e:10},{name:'参加者の受付を開始',s:10,e:30},{name:'景品を手配する',s:14,e:28},{name:'トップカット用の対戦表を準備する',s:25,e:30},{name:'タイムテーブル確定',s:28,e:32},{name:'スタッフ打ち合わせ',s:33,e:35},{name:'当日運営',s:36,e:36}],
-    packing:[...PACK_COMMON, ...PACK_PRIZE4]}},
+    packing:[...PACK_COMMON, ...PACK_PRIZE4], budget:[...BUD_COMMON, ...BUD_PRIZE]}},
   swiss_only:{label:'【テンプレ】スイスのみ大会', note:'スイスドローのみで最終順位を決める、短時間で終えやすい形式です。',
     data:{cap:32,unit:'名',fee:'1,000円（当日支払い）',rule:'スタンダードレギュレーション\nスイスドロー4回戦（決勝トーナメントなし、スイス成績で順位決定）',over:'スイスドロー方式のみで最終順位を決める、短時間で終えやすい大会形式です。',sched:'09:30 受付開始\n10:00 開会・ルール説明\n10:15 スイスドロー4回戦\n14:00 表彰・閉会',prize:'優勝：賞品\n参加賞：ステッカー',
     tasks:[{name:'会場を予約する',s:0,e:7},{name:'告知文を公開する',s:5,e:10},{name:'参加者の受付を開始',s:10,e:30},{name:'景品を手配する',s:14,e:28},{name:'順位の集計方法を確認する',s:25,e:28},{name:'タイムテーブル確定',s:28,e:32},{name:'スタッフ打ち合わせ',s:33,e:35},{name:'当日運営',s:36,e:36}],
-    packing:[...PACK_COMMON, ...PACK_PRIZE4]}},
+    packing:[...PACK_COMMON, ...PACK_PRIZE4], budget:[...BUD_COMMON, ...BUD_PRIZE]}},
   gunslinger:{label:'【テンプレ】ガンスリンガー大会', note:'対戦相手をランダムに決め、1戦のみで次々と対戦する、カジュアルで盛り上がる形式です。',
     data:{cap:24,unit:'名',fee:'1,000円（当日支払い）',rule:'スタンダードレギュレーション\nガンスリンガー形式（対戦相手を毎回ランダムに決定し、1戦のみ対戦。勝利数で順位決定）',over:'毎回ランダムな相手と1本勝負で対戦する、カジュアルで盛り上がりやすい形式です。',sched:'09:30 受付開始\n10:00 開会・ルール説明\n10:15 ガンスリンガー形式で対戦\n14:00 表彰・閉会',prize:'優勝：賞品\n参加賞：ステッカー',
     tasks:[{name:'会場を予約する',s:0,e:7},{name:'告知文を公開する',s:5,e:10},{name:'参加者の受付を開始',s:10,e:25},{name:'景品を手配する',s:14,e:24},{name:'対戦相手の決め方（くじ等）を準備する',s:20,e:25},{name:'タイムテーブル確定',s:26,e:29},{name:'スタッフ打ち合わせ',s:30,e:31},{name:'当日運営',s:32,e:32}],
-    packing:[...PACK_COMMON, ...PACK_PRIZE4]}},
+    packing:[...PACK_COMMON, ...PACK_PRIZE4], budget:[...BUD_COMMON, ...BUD_PRIZE]}},
   casual:{label:'【テンプレ】カジュアル交流会', note:'勝敗にこだわらない自由対戦。初心者歓迎の交流イベント向けです。',
     data:{cap:20,unit:'名',fee:'500円（当日支払い）',rule:'自由対戦（順位付けなし）。初心者歓迎、対戦相手は自由に選べます',over:'勝敗や順位にこだわらず、気軽にカードゲームを楽しんでいただく交流イベントです。',sched:'10:00 受付開始・自由対戦\n15:30 希望者で記念撮影\n16:00 閉会',prize:'（順位付けを行わないため、賞品は用意しません。参加賞のみご用意いただく場合も）',
     tasks:[{name:'会場を予約する',s:0,e:7},{name:'告知文を公開する',s:5,e:10},{name:'参加者の受付を開始',s:10,e:20},{name:'タイムテーブル確定',s:18,e:21},{name:'スタッフ打ち合わせ',s:22,e:23},{name:'当日運営',s:24,e:24}],
-    packing:[...PACK_COMMON, {name:'名札'}]}},
+    packing:[...PACK_COMMON, {name:'名札',qty:'1'}], budget:[...BUD_COMMON]}},
 };
 const FORMAT_TEMPLATES = {'スイス＆トーナメント':'swiss_cut','スイスのみ':'swiss_only','ガンスリンガー':'gunslinger','交流会':'casual'};
 function buildTemplateList(){
@@ -1254,6 +1261,9 @@ function templateTasks(key){   // テンプレのタスク初期セット（今�
 function templatePacking(key){   // テンプレの持ち物初期セット（決定ログ65）
   return (TEMPLATES[key].data.packing || []).map(p => ({name:p.name, qty:p.qty || '', note:'', who:[]}));
 }
+function templateBudget(key){   // テンプレの予算初期セット（決定ログ71）。単価は仮で1円にしておき、編集してもらう
+  return (TEMPLATES[key].data.budget || []).map(b => [...b]);
+}
 function useTemplate(key){
   if(needTfa(() => useTemplate(key))) return;
   closeTemplates();
@@ -1262,6 +1272,7 @@ function useTemplate(key){
   prefillSchedGen();
   initTasks(templateTasks(key));
   initPack(templatePacking(key));
+  initBud(templateBudget(key));
   modCheck(); updPv();
   $('chat').innerHTML = '';
   INTRO = 'free'; step = STEPS.length;
