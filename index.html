@@ -2441,8 +2441,8 @@ matchMedia('(max-width:720px)').addEventListener('change', syncAcc);
 /* ---------- プラン（モック：管理者のプランを切り替えて、表示の違いを確認する） ---------- */
 const PLANS = {
   minimum:{name:'ミニマム', price:'無料', ai:0, feats:['イベント作成 月4つまで','予算・タスク管理・スタッフ・シフト','スプレッドシートへのエクスポート','編集者の招待（最大10名）']},
-  basic:{name:'ベーシック', price:'月500円', ai:100, feats:['AI相談 月100回まで','イベント作成 月10個まで','ミニマムの機能すべて']},
-  premium:{name:'プレミアム', price:'月2,000円', ai:400, feats:['AI相談 月400回まで（高性能モデル）','イベント作成 無制限','ミニマムの機能すべて']},
+  basic:{name:'ベーシック', price:'月500円', ai:100, feats:['ミニマムの機能すべて','イベント作成 <b>10個まで</b>','AI相談 月100回まで']},
+  premium:{name:'プレミアム', price:'月2,000円', ai:400, feats:['ミニマムの機能すべて','イベント作成 <b>無制限</b>','AI相談 月400回まで（高性能モデル）']},
 };
 let PLAN = 'minimum', AIUSED = 12;
 function renderPlanUI(){
