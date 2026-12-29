@@ -96,7 +96,8 @@
   .card.tmpl span.t{font-weight:900;font-size:15px;color:var(--brand-dark);}
   .tmpl-list{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
   .tmpl-item{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;}
-  .tmpl-item .tt{display:flex;flex-direction:column;gap:3px;}
+  .tmpl-item .tt{display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .tmpl-item .btn{flex:none;white-space:nowrap;}
   .tmpl-item .tt small{color:var(--text-soft);font-size:12px;}
   .empty{display:none;color:var(--text-soft);padding:30px 0;text-align:center;grid-column:1/-1;}
 
@@ -284,6 +285,15 @@
   .meter{width:110px;height:6px;border-radius:99px;background:var(--line);overflow:hidden;display:inline-block;vertical-align:middle;margin:0 8px;}
   .meter i{display:block;height:100%;background:var(--accent);}
   .modal.wide{width:min(800px,94vw);}
+  .guide-step{text-align:center;padding:6px 4px 2px;}
+  .guide-step .gi{font-size:52px;line-height:1;margin-bottom:14px;}
+  .guide-step h3{margin:0 0 10px;font-size:19px;font-weight:900;color:var(--brand-dark);}
+  .guide-step p{margin:0 auto;max-width:420px;font-size:14px;line-height:1.8;color:var(--text-soft);}
+  .guide-dots{display:flex;justify-content:center;gap:7px;margin:20px 0 4px;}
+  .guide-dots span{width:7px;height:7px;border-radius:99px;background:var(--line);display:inline-block;}
+  .guide-dots span.on{background:var(--brand-dark);}
+  .guide-nav{display:flex;align-items:center;justify-content:space-between;margin-top:18px;}
+  .guide-skip{background:none;border:0;color:var(--text-soft);font-size:13px;padding:8px;text-decoration:underline;}
   .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
   .pcard{border:1.5px solid var(--line);border-radius:14px;padding:16px 14px 14px;display:flex;flex-direction:column;gap:8px;position:relative;}
   .pcard.cur{border-color:var(--brand);background:var(--brand-soft);}
@@ -722,6 +732,7 @@
     <div class="menu" id="menu">
       <div class="who"><b>石原 K.</b>sample@gmail.com（Googleでログイン中）</div>
       <button onclick="go('account')">アカウント管理</button>
+      <button onclick="openGuide()">使用ガイド</button>
       <button onclick="logout()">アカウント切替</button>
       <button class="danger" onclick="logout()">ログアウト</button>
       <div class="who" style="border-top:1px solid var(--line);border-bottom:0;margin:6px 0 0;padding-bottom:4px">モック用：プランを切り替え</div>
@@ -841,6 +852,7 @@
         <div class="sum" style="flex:1">
           <div class="box inc"><small>収入</small><b id="sIn">0円</b></div>
           <div class="box exp"><small>支出</small><b id="sOut">0円</b></div>
+          <div class="box net"><small>収支</small><b id="sNet">0円</b></div>
         </div>
         <button class="link-btn" onclick="go('budget')">📒 予算管理へ</button>
       </div>
@@ -1522,9 +1534,12 @@ function loginGoogle(){ afterAuth(); }
 function afterAuth(){ if(TFA){ LOGIN_VIEW = 'tfa'; renderLogin(); } else loginDone('ログインしました'); }
 function submitTfa(){ if(!/^\d{6}$/.test($('lgCode').value.trim())) return lgErr('6桁の数字を入力してください。'); loginDone('ログインしました'); }
 function sendReset(){ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('lgEmail').value.trim())) return lgErr('メールアドレスの形式が正しくありません。'); LOGIN_VIEW = 'forgotSent'; renderLogin(); }
-function loginDone(msg){ LOGGED_IN = true; LOGIN_VIEW = 'main'; go('mypage'); showToast('✓ ' + msg); }
+function loginDone(msg){
+  LOGGED_IN = true; LOGIN_VIEW = 'main'; go('mypage'); showToast('✓ ' + msg);
+  if(msg === '登録が完了しました') setTimeout(openGuide, 300);   // 初回ログイン（新規登録完了）時は、使用ガイドを自動表示
+}
 function logout(msg){
-  ['joinM','xferM','xaM','tfaM','tfaGateM','delM'].forEach(hideM); closeMembers(); closeAI(); closeSheet(); closePlans(); document.body.click();
+  ['joinM','xferM','xaM','tfaM','tfaGateM','delM','guideM'].forEach(hideM); closeMembers(); closeAI(); closeSheet(); closePlans(); document.body.click();
   LOGGED_IN = false; LOGIN_VIEW = 'main'; LOGIN_MODE = 'login'; go('login');
   renderLogin(msg || (DELETE_AT ? `このアカウントは、<b>${fmtDate(DELETE_AT)}</b>に削除される予定です。ログインすると、削除を取り消せます。` : ''));
 }
@@ -1609,9 +1624,35 @@ function confirmDelete(){
   logout(`アカウントの削除を受け付けました。<b>${fmtDate(DELETE_AT)}</b>に削除されます。それまでにログインすると、取り消せます。`);
 }
 // モーダルの共通の枠
-[['joinM','イベントへの招待'],['xferM','管理者を引き継ぐ'],['xaM','管理者の引き継ぎ'],['tfaM','二段階認証の設定'],['tfaGateM','二段階認証が必要です'],['delM','アカウントの削除']].forEach(([id,title]) =>
+[['joinM','イベントへの招待'],['xferM','管理者を引き継ぐ'],['xaM','管理者の引き継ぎ'],['tfaM','二段階認証の設定'],['tfaGateM','二段階認証が必要です'],['delM','アカウントの削除'],['guideM','使用ガイド']].forEach(([id,title]) =>
   document.body.insertAdjacentHTML('beforeend', `<div class="modal-scrim" id="${id}S" onclick="hideM('${id}')"></div><div class="modal" id="${id}" role="dialog" aria-label="${title}"><div class="m-head"><span>${title}</span><button onclick="hideM('${id}')" aria-label="閉じる">×</button></div><div class="m-body" id="${id}B"></div></div>`));
 $('delM').querySelector('.m-head').style.background = 'var(--red-text)';
+
+/* ---------- 使用ガイド（オンボーディング） ---------- */
+const GUIDE_STEPS = [
+  {gi:'🦎', h:'UNEIへようこそ！', p:'わたくし、執事のレオンがご案内いたします。UNEIは、イベント運営を一元管理できるサービスです。タスクも予算もまとめて整理できます。'},
+  {gi:'📅', h:'イベントを作る', p:'マイページの「新規作成」で、ゼロから作れます。「テンプレートから作る」を選べば、よくある形式（スイス＆トーナメントなど）のルールやタスクが入った状態で、すぐに始められます。'},
+  {gi:'📒', h:'予算・持ち物・スタッフ・シフト', p:'イベントの中には、予算管理・持ち物リスト・スタッフ・シフト・タスク管理のタブがあります。収入と支出、持ち物の担当、当日の香盤表などを、まとめて管理できます。'},
+  {gi:'🧮', h:'タスク管理とスイス計算', p:'タスク管理では、ステータス別にやることを管理できます。スイス計算では、参加人数から回戦数や所要時間の目安を自動で計算できます。'},
+  {gi:'🤖', h:'レオン（AI）に相談', p:'困ったときは、わたくしレオンにAI相談できます（ベーシック・プレミアムプランの管理者向け機能）。参加費の決め方や、運営の進め方など、お気軽にご相談ください。'},
+  {gi:'👥', h:'メンバーを招待', p:'招待リンクを作って、スタッフや共同運営者を招待できます。役割は「編集者」「閲覧者」から選べます。準備はこれで完了です。さっそく始めましょう！'},
+];
+let GUIDE_IDX = 0;
+function openGuide(){ GUIDE_IDX = 0; renderGuide(); showM('guideM'); }
+function renderGuide(){
+  const n = GUIDE_STEPS.length, s = GUIDE_STEPS[GUIDE_IDX], last = GUIDE_IDX === n - 1;
+  $('guideMB').innerHTML = `
+    <div class="guide-step"><div class="gi">${s.gi}</div><h3>${esc(s.h)}</h3><p>${esc(s.p)}</p></div>
+    <div class="guide-dots">${GUIDE_STEPS.map((_,i) => `<span class="${i === GUIDE_IDX ? 'on' : ''}"></span>`).join('')}</div>
+    <div class="guide-nav">
+      <button type="button" class="guide-skip" onclick="hideM('guideM')">${last ? '' : 'スキップ'}</button>
+      <div style="display:flex;gap:8px">
+        ${GUIDE_IDX > 0 ? '<button type="button" class="btn" onclick="guideStep(-1)">戻る</button>' : ''}
+        <button type="button" class="btn primary" onclick="${last ? "hideM('guideM')" : 'guideStep(1)'}">${last ? 'はじめる' : '次へ'}</button>
+      </div>
+    </div>`;
+}
+function guideStep(d){ GUIDE_IDX = Math.max(0, Math.min(GUIDE_STEPS.length - 1, GUIDE_IDX + d)); renderGuide(); }
 
 /* エクスポート（モック：Googleスプレッドシートへ出力した想定） */
 function exportSheet(kind){
@@ -1839,7 +1880,11 @@ function renderBudBoard(){
   };
   $('bd-bud').innerHTML = col('income', '収入') + col('expense', '支出');
 }
-function calcSummary(){ $('sIn').textContent=(window.__i||0).toLocaleString()+'円'; $('sOut').textContent=(window.__o||0).toLocaleString()+'円'; }
+function calcSummary(){
+  const i = window.__i||0, o = window.__o||0, n = i - o;
+  $('sIn').textContent = i.toLocaleString()+'円'; $('sOut').textContent = o.toLocaleString()+'円';
+  $('sNet').textContent = (n>=0?'+':'') + n.toLocaleString()+'円'; $('sNet').style.color = n>=0 ? 'var(--teal-text)' : 'var(--red-text)';
+}
 
 /* ---------- ガント ---------- */
 const ST = {todo:'未着手', doing:'進行中', done:'完了', late:'遅延'};
