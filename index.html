@@ -121,6 +121,9 @@
   .fld{display:flex;flex-direction:column;gap:4px;flex:1;min-width:150px;}
   .fld > label{font-size:11px;font-weight:600;color:var(--text-soft);display:flex;justify-content:space-between;align-items:center;}
   .copy{background:none;border:1px solid var(--line);border-radius:6px;font-size:11px;padding:1px 8px;color:var(--text-soft);}
+  .link-add{background:none;border:0;color:var(--brand-dark);font-size:12.5px;font-weight:700;padding:6px 0 0;text-decoration:underline;}
+  .link-add:hover{color:var(--brand-darker);}
+  .fld.fld-hidden{display:none;}
   .copy:hover{background:var(--brand-soft);color:var(--brand-dark);border-color:var(--brand);}
   .in{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;font-size:14px;background:#fff;transition:background .3s,border-color .3s;}
   .in:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft);}
@@ -786,8 +789,9 @@
     <div class="row"><div class="lab">日程<small>AI反映／手動編集OK</small></div><div class="val">
       <div class="line">
         <div class="fld"><label>開催日<button class="copy" onclick="cp('f_date')">コピー</button></label><input type="date" class="in" id="f_date"></div>
-        <div class="fld"><label>終了日<small>（2日開催のみ）</small></label><input type="date" class="in" id="f_date_end"></div>
+        <div class="fld fld-hidden" id="f_date_end_wrap"><label>終了日<small>（複数日開催）</small><button type="button" class="copy" onclick="hideEndDate()">－ 削除</button></label><input type="date" class="in" id="f_date_end" oninput="syncEndDateUI()"></div>
       </div>
+      <button type="button" class="link-add" id="addEndDateBtn" onclick="showEndDate()">＋ 終了日を追加（2日以上の開催のとき）</button>
       <div class="line">
         <div class="fld half"><label>開始時刻</label><input type="time" class="in" id="f_start" step="900"></div>
         <div class="fld half"><label>終了時刻</label><input type="time" class="in" id="f_end" step="900"></div>
@@ -891,9 +895,10 @@
   <div class="page-head"><h1 class="page-title jp">スタッフ</h1><button class="btn export" onclick="exportSheet('スタッフ表')">📤 スプレッドシートにエクスポート</button></div>
   <p class="page-sub">当日の運営スタッフを登録します。スタッフはUNEIのアカウントがなくても登録できます。連絡先は、このイベントのメンバーにだけ表示されます。</p>
 
-  <h2 class="jp h2" style="margin-top:8px">スタッフ表（役割ごと）</h2>
+  <div class="btn-row"><button class="add-row" style="margin-top:0" onclick="addStaff()">＋ スタッフを追加</button><button class="add-row" style="margin-top:0" onclick="importMembers()">👥 メンバーから取り込む</button></div>
+
+  <h2 class="jp h2" style="margin-top:20px">スタッフ表（役割ごと）</h2>
   <div class="role-grid" id="bd-staff"></div>
-  <div class="btn-row" style="margin-top:12px"><button class="add-row" style="margin-top:0" onclick="addStaff()">＋ スタッフを追加</button><button class="add-row" style="margin-top:0" onclick="importMembers()">👥 メンバーから取り込む</button></div>
   <div class="save-row"><button class="btn" onclick="go('event')">イベント管理に戻る</button></div>
 </section>
 
@@ -1216,6 +1221,14 @@ function fillEvent(name, d){
   const m = {f_date:'date',f_date_end:'date_end',f_start:'start',f_end:'end',f_venue:'venue',f_addr:'addr',f_cap:'cap',f_fee:'fee',f_rule:'rule',f_over:'over',f_sched:'sched',f_prize:'prize',f_url:'url',f_contact:'contact'};
   Object.entries(m).forEach(([id,k]) => { $(id).value = d ? (d[k] ?? '') : ''; });
   if(d) $('f_unit').value = d.unit;
+  syncEndDateUI();
+}
+function showEndDate(){ $('f_date_end_wrap').classList.remove('fld-hidden'); $('addEndDateBtn').style.display = 'none'; $('f_date_end').focus(); }
+function hideEndDate(){ $('f_date_end').value = ''; syncEndDateUI(); }
+function syncEndDateUI(){   // 終了日は、値が入っているときだけ表示する（決定ログ73。既定は1日開催、2日以上のときだけ「＋」で追加）
+  const has = !!$('f_date_end').value;
+  $('f_date_end_wrap').classList.toggle('fld-hidden', !has);
+  $('addEndDateBtn').style.display = has ? 'none' : '';
 }
 SAMPLES['関西ポケカ祭り 2026'] = {date:'2026-09-20',date_end:'2026-09-21',start:'11:00',end:'18:00',venue:'△△会館',addr:'大阪府大阪市北区0-0-0',cap:48,unit:'名',fee:'1,500円',rule:'スタンダードレギュレーション\nスイスドロー4回戦',over:'関西エリア最大級のポケカ交流イベントです。',sched:'10:30 受付開始\n11:00 開会\n18:00 閉会',prize:'優勝：トロフィー＋副賞\n参加賞：ステッカー',url:'https://example.com/entry/kansai2026',contact:'kansai@example.com'};
 const ROLES = {'関西ポケカ祭り 2026':'editor'};          // 招待されたイベント
@@ -1776,6 +1789,7 @@ function sendMsg(){
     const prev = {}; Object.keys(s.set).forEach(id => { prev[id] = $(id).value; });   // 元に戻す用に、反映前の内容を覚えておく
     const prevTaskLen = TASKS.length;
     Object.entries(s.set).forEach(([id,val]) => { $(id).value = val; flashEl($(id)); });
+    syncEndDateUI();
     modCheck();
     if(s.tasks){ TASKS.push(...s.tasks.map(t => ({...t}))); buildTaskTable(); }
     const a = document.createElement('div'); a.className='applied';
@@ -1784,6 +1798,7 @@ function sendMsg(){
     $('chat').appendChild(a); $('chat').scrollTop=1e6;
     $(uid).onclick = () => {
       Object.entries(prev).forEach(([id,val]) => { $(id).value = val; flashEl($(id)); });
+      syncEndDateUI();
       modCheck();
       if(s.tasks){ TASKS.length = prevTaskLen; buildTaskTable(); }
       $(uid).remove();
